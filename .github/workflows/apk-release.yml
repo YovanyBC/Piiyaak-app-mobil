@@ -17,6 +17,10 @@ on:
         required: false
         default: false
         type: boolean
+      version_code:
+        description: "versionCode a publicar (vacío = run_number). Fijalo para una publicación concreta."
+        required: false
+        type: string
   schedule:
     - cron: "0 9 * * 0"
 
@@ -118,20 +122,29 @@ jobs:
       - name: Keystore de firma
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          # Ruta ABSOLUTA: `file(...)` de Gradle resuelve relativo al projectDir
+          # del módulo, que puede variar según dónde se invoque gradlew. Con
+          # ruta absoluta no hay ambigüedad.
+          KEYSTORE_TARGET: ${{ github.workspace }}/android/app/release.keystore
         run: |
           set -euo pipefail
           if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > android/app/release.keystore
-            echo "keystore OK"
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_TARGET"
+            echo "keystore OK: $KEYSTORE_TARGET"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "::warning::sin KEYSTORE_BASE64: APK de prueba firmado en debug"
           else
-            echo "::warning::sin KEYSTORE_BASE64: se firmará en debug"
+            # Publicar firmado en debug rompería las actualizaciones de quien
+            # ya tiene la app: se exige la firma oficial fuera de dry_run.
+            echo "::error::falta el secreto KEYSTORE_BASE64: no se publica sin la firma oficial"
+            exit 1
           fi
 
       - name: Compilar APK release
         env:
           EXPO_PUBLIC_API_URL: https://piiyaak.com
           EXPO_PUBLIC_SEED_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
-          KEYSTORE_FILE: release.keystore
+          KEYSTORE_FILE: ${{ github.workspace }}/android/app/release.keystore
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -140,8 +153,19 @@ jobs:
           cd android
           ./gradlew assembleRelease \
             -PreactNativeArchitectures=arm64-v8a,armeabi-v7a \
-            -PversionCode="${{ github.run_number }}" \
-            -PversionName="1.${{ github.run_number }}"
+            -PversionCode="${{ inputs.version_code || github.run_number }}" \
+            -PversionName="1.0.${{ inputs.version_code || github.run_number }}"
+
+      - name: Guardar APK de prueba en GitHub (dry_run)
+        # En modo prueba no se publica en R2 (piiyaak.com/descargar no cambia):
+        # el APK queda como artefacto descargable del run durante 14 días.
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: piiyaak-apk-prueba-${{ inputs.version_code || github.run_number }}
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
 
       - name: Publicar en R2
         if: ${{ !inputs.dry_run }}
@@ -154,13 +178,13 @@ jobs:
           SEED_CV: ${{ env.SEED_CV }}
         run: |
           set -euo pipefail
-          vc="${{ github.run_number }}"
+          vc="${{ inputs.version_code || github.run_number }}"
           key="apk/$vc/piiyaak-$vc.apk"
           bun run --silent scripts/upload-apk-to-r2.ts \
             --file android/app/build/outputs/apk/release/app-release.apk \
             --key "$key" \
             --content-type "application/vnd.android.package-archive"
-          latest="{\"versionCode\":$vc,\"versionName\":\"1.$vc\",\"contentVersion\":$SEED_CV,\"apkUrl\":\"$R2_PUBLIC_BASE_URL/$key\",\"sizeBytes\":$(stat -c%s android/app/build/outputs/apk/release/app-release.apk),\"generatedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
+          latest="{\"versionCode\":$vc,\"versionName\":\"1.0.$vc\",\"contentVersion\":$SEED_CV,\"apkUrl\":\"$R2_PUBLIC_BASE_URL/$key\",\"sizeBytes\":$(stat -c%s android/app/build/outputs/apk/release/app-release.apk),\"generatedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}"
           echo "$latest" > dist/apk-latest.json
           bun run --silent scripts/upload-apk-to-r2.ts \
             --file dist/apk-latest.json \
@@ -174,6 +198,6 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| métrica | valor |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          echo "| versionCode | ${{ github.run_number }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| versionCode | ${{ inputs.version_code || github.run_number }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| semilla | seed/$SEED_CV |" >> "$GITHUB_STEP_SUMMARY"
           echo "| dry_run | ${{ inputs.dry_run }} |" >> "$GITHUB_STEP_SUMMARY"

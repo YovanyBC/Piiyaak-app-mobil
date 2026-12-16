@@ -8,7 +8,7 @@ import { Screen, ThemedText, Card, Button } from "../../components/ui";
 import type { WordRow } from "../../db/types";
 import { createAudioPlayer } from "../../audio-player";
 import { resolveAudioUri } from "../../audio";
-import { MIN_AUDIO_WORDS } from "./constants";
+import { MIN_AUDIO_WORDS } from "../../lib/game-constants";
 import { pickGameWords } from "../../lib/game-words";
 import { buildRound } from "../../lib/game-questions";
 import { stringSimilarity } from "../../lib/string-similarity";

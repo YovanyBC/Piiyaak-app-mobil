@@ -13,7 +13,7 @@
  *   comunicaba que no baja contenido).
  */
 import { useCallback, useEffect, useState } from "react";
-import { ScrollView, TextInput, TouchableOpacity, View, StyleSheet } from "react-native";
+import { Linking, ScrollView, TextInput, TouchableOpacity, View, StyleSheet } from "react-native";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -22,6 +22,8 @@ import {
 } from "lucide-react-native";
 import { useAuth, AUTH_UI_ENABLED } from "../auth";
 import { useDb } from "../db-context";
+import { API_BASE_URL } from "../api";
+import { SOFT_LOGIN_PROMPT_AT } from "../db/outbox";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale, fonts } from "../theme";
 import { Screen, ThemedText, Card, Button, Chip } from "../components/ui";
@@ -63,6 +65,7 @@ export default function Ajustes() {
     syncData,
     store,
     pendingOutboxCount,
+    pendingImportantCount,
   } = useDb();
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -71,6 +74,9 @@ export default function Ajustes() {
   const [count, setCount] = useState<number | null>(null);
   const [contentVersion, setContentVersion] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  const [inviteDismissed, setInviteDismissed] = useState(false);
+  const showLoginInvite =
+    AUTH_UI_ENABLED && !session && !inviteDismissed && pendingImportantCount >= SOFT_LOGIN_PROMPT_AT;
 
   // Datos siempre visibles al entrar (antes "Palabras locales" solo
   // aparecía tras presionar sync). Se refresca tras cada sync/outbox.
@@ -100,7 +106,7 @@ export default function Ajustes() {
     // de credenciales no expone códigos, así que el hint va en el copy).
     if (!ok)
       setError(
-        "No se pudo entrar. Revisa tus datos o tu conexión. Si creaste tu cuenta con Google, creá tu contraseña en tu perfil de la web e intentá de nuevo."
+        "No se pudo entrar. Revisa tus datos o tu conexión. Si creaste tu cuenta con Google, crea tu contraseña en tu perfil de la web e intenta de nuevo."
       );
   }
 
@@ -117,7 +123,7 @@ export default function Ajustes() {
     } catch {
       setFeedback({
         kind: "error",
-        message: "No se pudo sincronizar. Revisá tu conexión e intentá de nuevo.",
+        message: "No se pudo sincronizar. Revisa tu conexión e intenta de nuevo.",
       });
     }
   }, [sync, store]);
@@ -131,7 +137,7 @@ export default function Ajustes() {
     } catch {
       setFeedback({
         kind: "error",
-        message: "No se pudieron enviar los cambios. Revisá tu conexión.",
+        message: "No se pudieron enviar los cambios. Revisa tu conexión.",
       });
     }
   }, [syncData]);
@@ -144,11 +150,29 @@ export default function Ajustes() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.content}>
+        {showLoginInvite ? (
+          <Card style={styles.card}>
+            <ThemedText variant="heading" style={styles.sectionTitle}>
+              Guarda tu avance
+            </ThemedText>
+            <ThemedText variant="body">
+              Tienes {pendingImportantCount} cambios guardados solo en este celular. Si inicias
+              sesión, quedan en tu cuenta y no se pierden si cambias de teléfono.
+            </ThemedText>
+            <Button title="Ahora no" variant="ghost" onPress={() => setInviteDismissed(true)} />
+          </Card>
+        ) : null}
+
         {AUTH_UI_ENABLED ? (
           <Card style={styles.card}>
             <ThemedText variant="heading" style={styles.sectionTitle}>
               Cuenta
             </ThemedText>
+            {!session ? (
+              <ThemedText variant="caption" style={styles.hint}>
+                Iniciar sesión es opcional: puedes usar la app sin cuenta.
+              </ThemedText>
+            ) : null}
             {session ? (
               <>
                 <ThemedText variant="body" style={styles.rowValue}>
@@ -180,14 +204,7 @@ export default function Ajustes() {
                     {error}
                   </ThemedText>
                 ) : null}
-                <TouchableOpacity
-                  style={styles.link}
-                  onPress={() => router.push("/registro")}
-                >
-                  <ThemedText variant="caption" style={styles.linkText}>
-                    Crear cuenta en la web
-                  </ThemedText>
-                </TouchableOpacity>
+
                 <TouchableOpacity
                   style={styles.link}
                   onPress={() => router.push("/recuperar")}
@@ -197,6 +214,19 @@ export default function Ajustes() {
                   </ThemedText>
                 </TouchableOpacity>
                 <Button title="Entrar" variant="primary" onPress={handleLogin} />
+                <ThemedText variant="caption" style={styles.hint}>
+                  ¿Aún no tienes cuenta? Créala en piiyaak.com con Google y luego crea
+                  tu contraseña en tu perfil para entrar aquí.
+                </ThemedText>
+                <Button
+                  title="Crear cuenta"
+                  variant="secondary"
+                  onPress={() => {
+                    Linking.openURL(`${API_BASE_URL}/perfil`).catch(() =>
+                      router.push("/registro")
+                    );
+                  }}
+                />
               </>
             )}
           </Card>
@@ -275,7 +305,7 @@ export default function Ajustes() {
             disabled={!ready || syncing}
             onPress={handleSync}
           />
-          {pendingOutboxCount > 0 ? (
+          {pendingOutboxCount > 0 && (session || !AUTH_UI_ENABLED) ? (
             <Button
               title={`Enviar cambios pendientes (${pendingOutboxCount})`}
               variant="secondary"
@@ -339,5 +369,6 @@ const styles = StyleSheet.create({
   },
   error: { color: theme.danger },
   link: { padding: 8, alignItems: "center" as const },
+  hint: { color: theme.muted, textAlign: "center" as const, marginVertical: 4 },
   linkText: { color: theme.primary, fontFamily: fonts.sansMedium },
 });

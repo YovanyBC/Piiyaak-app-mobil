@@ -34,6 +34,24 @@ import type { OutboxRow } from "./sqlite-store";
 /** Máximo de entradas pendientes antes de rechazar escrituras (spec §1.4). */
 export const OUTBOX_MAX_PENDING = 500;
 
+/**
+ * Historial sin sesión: no cuenta para `OUTBOX_MAX_PENDING` (crece con cada
+ * ficha vista y bloquearía favoritas). Se conservan solo los últimos
+ * `HISTORY_PENDING_MAX` pendientes; los más viejos se descartan sin error.
+ */
+export const HISTORY_PENDING_MAX = 200;
+
+/**
+ * Pendientes "importantes" (favoritas, progreso) a partir de los cuales la
+ * app invita (sin obligar) a iniciar sesión para no perderlos.
+ */
+export const SOFT_LOGIN_PROMPT_AT = 50;
+
+/** El historial no cuenta para el tope de capacidad del outbox. */
+export function countsTowardCapacity(entity: string): boolean {
+  return entity !== "history";
+}
+
 /** Máximo de bytes UTF-8 por payload de entrada (spec §1.4). */
 export const OUTBOX_PAYLOAD_MAX_BYTES = 4096;
 
@@ -61,7 +79,7 @@ export function checkOutboxPayloadSize(payload: string): void {
 export function checkOutboxCapacity(pendingCount: number): void {
   if (pendingCount >= OUTBOX_MAX_PENDING) {
     throw new OutboxLimitError(
-      "Hay demasiados cambios pendientes de sincronizar; inicie sesión para enviarlos."
+      "Tienes muchos cambios guardados solo en este celular. Inicia sesión en Ajustes para guardarlos en tu cuenta y seguir agregando."
     );
   }
 }

@@ -7,6 +7,7 @@ import {
   OutboxLimitError,
 } from "./sync";
 import type { SessionState } from "../api";
+import { HISTORY_PENDING_MAX, SOFT_LOGIN_PROMPT_AT, countsTowardCapacity } from "./outbox";
 
 const session: SessionState = {
   cookie: "next-auth.session-token=abc",
@@ -162,21 +163,35 @@ describe("outbox B4: límites en SQLiteWordStore (paridad)", () => {
     async execAsync(): Promise<void> {}
   }
 
-  it("consulta el pendiente antes de insertar y rechaza al alcanzar el máximo", async () => {
+  it("consulta el pendiente (sin historial) antes de insertar y rechaza al alcanzar el máximo", async () => {
     const { SQLiteWordStore } = await import("./sqlite-store");
     const fake = new FakeWordDb();
     const store = new SQLiteWordStore(
       fake.asDb() as unknown as import("expo-sqlite").SQLiteDatabase
     );
-    await store.addOutbox("history", "history.view", JSON.stringify({ wordId: "w1" }));
+    await store.addOutbox("favorite", "favorite.add", JSON.stringify({ wordId: "w1" }));
     expect(fake.statements[0]).toMatch(/COUNT\(\*\)/);
+    expect(fake.statements[0]).toMatch(/entity <> 'history'/);
     expect(fake.statements[1]).toMatch(/INSERT INTO outbox/);
 
     fake.pendingCount = OUTBOX_MAX_PENDING;
     await expect(
-      store.addOutbox("history", "history.view", JSON.stringify({ wordId: "w2" }))
+      store.addOutbox("favorite", "favorite.add", JSON.stringify({ wordId: "w2" }))
     ).rejects.toBeInstanceOf(OutboxLimitError);
     expect(fake.statements.filter((s) => s.startsWith("INSERT")).length).toBe(1);
+  });
+
+  it("historial: no consulta el tope; poda los pendientes viejos y siempre inserta", async () => {
+    const { SQLiteWordStore } = await import("./sqlite-store");
+    const fake = new FakeWordDb();
+    fake.pendingCount = OUTBOX_MAX_PENDING;
+    const store = new SQLiteWordStore(
+      fake.asDb() as unknown as import("expo-sqlite").SQLiteDatabase
+    );
+    await store.addOutbox("history", "history.view", JSON.stringify({ wordId: "w1" }));
+    expect(fake.statements.some((s) => /COUNT\(\*\)/.test(s))).toBe(false);
+    expect(fake.statements[0]).toMatch(/DELETE FROM outbox/);
+    expect(fake.statements[1]).toMatch(/INSERT INTO outbox/);
   });
 
   it("rechaza payload excedido sin tocar la BD", async () => {
@@ -212,17 +227,44 @@ describe("outbox B4: límites (CA7)", () => {
   it("rechaza escrituras nuevas al superar OUTBOX_MAX_PENDING con error visible", async () => {
     const store = new MemoryWordStore();
     for (let i = 0; i < OUTBOX_MAX_PENDING; i++) {
-      await store.addOutbox("history", "history.view", JSON.stringify({ wordId: `w${i}` }));
+      await store.addOutbox("favorite", "favorite.add", JSON.stringify({ wordId: `w${i}` }));
     }
     expect((await store.pendingOutbox()).length).toBe(OUTBOX_MAX_PENDING);
     const err = await store
-      .addOutbox("history", "history.view", JSON.stringify({ wordId: "overflow" }))
+      .addOutbox("favorite", "favorite.add", JSON.stringify({ wordId: "overflow" }))
       .then(
         () => null,
         (e: unknown) => e
       );
     expect(err).toBeInstanceOf(OutboxLimitError);
     // Mensaje visible al usuario: qué pasa y qué hacer.
-    expect(String((err as Error).message)).toMatch(/inicie sesión/i);
+    expect(String((err as Error).message)).toMatch(/inicia sesión/i);
+  });
+
+  it("el historial no cuenta para el tope ni lo bloquea", async () => {
+    const store = new MemoryWordStore();
+    for (let i = 0; i < OUTBOX_MAX_PENDING; i++) {
+      await store.addOutbox("favorite", "favorite.add", JSON.stringify({ wordId: `f${i}` }));
+    }
+    await expect(
+      store.addOutbox("history", "history.view", JSON.stringify({ wordId: "h" }))
+    ).resolves.toBeUndefined();
+  });
+
+  it("el historial pendiente se limita a HISTORY_PENDING_MAX, descartando los más viejos", async () => {
+    const store = new MemoryWordStore();
+    for (let i = 0; i < HISTORY_PENDING_MAX + 25; i++) {
+      await store.addOutbox("history", "history.view", JSON.stringify({ wordId: `h${i}` }));
+    }
+    const pending = await store.pendingOutbox();
+    expect(pending.length).toBe(HISTORY_PENDING_MAX);
+    expect(JSON.parse(pending[0]!.payload).wordId).toBe("h25");
+    expect(JSON.parse(pending[pending.length - 1]!.payload).wordId).toBe(`h${HISTORY_PENDING_MAX + 24}`);
+  });
+
+  it("expone el umbral de invitación a iniciar sesión", () => {
+    expect(SOFT_LOGIN_PROMPT_AT).toBe(50);
+    expect(countsTowardCapacity("favorite")).toBe(true);
+    expect(countsTowardCapacity("history")).toBe(false);
   });
 });

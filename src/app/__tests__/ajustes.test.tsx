@@ -104,7 +104,7 @@ describe("Ajustes (pantalla)", () => {
 
     expect(
       await screen.findByText(
-        "No se pudo sincronizar. Revisá tu conexión e intentá de nuevo."
+        "No se pudo sincronizar. Revisa tu conexión e intenta de nuevo."
       )
     ).toBeTruthy();
   });
@@ -210,5 +210,43 @@ describe("Ajustes con la UI de cuenta habilitada", () => {
     await user.press(screen.getByRole("button", { name: "Cerrar sesión" }));
 
     expect(auth.logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("ofrece crear la cuenta en la web (abre piiyaak.com)", async () => {
+    setAuthDouble({ session: null });
+    const { Linking } = require("react-native");
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true as never);
+
+    render(<Ajustes />);
+    await screen.findByText("Cuenta");
+    expect(screen.getByText(/Iniciar sesión es opcional/)).toBeTruthy();
+
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Crear cuenta" }));
+
+    expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/\/perfil$/));
+  });
+
+  it("invita (sin obligar) a iniciar sesión con muchos cambios guardados", async () => {
+    setAuthDouble({ session: null });
+    const store = new MemoryWordStore();
+    setDbDouble({ store, pendingOutboxCount: 60, pendingImportantCount: 50 });
+
+    render(<Ajustes />);
+    expect(await screen.findByText("Guarda tu avance")).toBeTruthy();
+
+    const user = userEvent.setup();
+    await user.press(screen.getByRole("button", { name: "Ahora no" }));
+    expect(screen.queryByText("Guarda tu avance")).toBeNull();
+  });
+
+  it("no invita con pocos cambios guardados", async () => {
+    setAuthDouble({ session: null });
+    const store = new MemoryWordStore();
+    setDbDouble({ store, pendingOutboxCount: 5, pendingImportantCount: 5 });
+
+    render(<Ajustes />);
+    await screen.findByText("Cuenta");
+    expect(screen.queryByText("Guarda tu avance")).toBeNull();
   });
 });
