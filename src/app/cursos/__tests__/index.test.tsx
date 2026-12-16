@@ -189,7 +189,7 @@ describe("Cursos (pantalla)", () => {
 
     expect(
       await screen.findByText(
-        "No se pudo sincronizar. Revisá la conexión e intentá de nuevo."
+        "No se pudo sincronizar. Revisa la conexión e intenta de nuevo."
       )
     ).toBeTruthy();
   });
@@ -281,7 +281,7 @@ describe("Cursos (pantalla)", () => {
 
     expect(
       await screen.findByText(
-        "No se pudo sincronizar. Revisá la conexión e intentá de nuevo."
+        "No se pudo sincronizar. Revisa la conexión e intenta de nuevo."
       )
     ).toBeTruthy();
   });

@@ -158,7 +158,7 @@ export function ListeningBlock({
             {estado === "error" ? (
               <View style={styles.result} role="alert">
                 <ThemedText variant="label" style={styles.resultBad}>
-                  No era esa. Escuchá de nuevo.
+                  No era esa. Escucha de nuevo.
                 </ThemedText>
               </View>
             ) : null}
