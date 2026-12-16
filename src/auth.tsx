@@ -5,12 +5,12 @@ import { loginRequest, REGISTRATION_DISABLED_MESSAGE, type SessionState, apiFetc
 const SESSION_KEY = "piiyaak:session";
 
 /**
- * Bandera temporal: oculta toda la UI de cuentas (login, registro,
- * recuperar, cerrar sesión, chip de "sin sesión") sin borrar la lógica.
- * El sync autenticado sigue intacto (sesión siempre null por ahora).
- * Para reactivar: poner en `true`.
+ * Muestra la UI de cuentas (login, recuperar, cerrar sesión, chip de "sin
+ * sesión"). Iniciar sesión es OPCIONAL: la app funciona completa sin cuenta;
+ * la sesión solo sirve para guardar favoritas/progreso en la cuenta.
+ * Para ocultarla de nuevo: poner en `false`.
  */
-export const AUTH_UI_ENABLED = false;
+export const AUTH_UI_ENABLED = true;
 
 interface AuthContextValue {
   session: SessionState | null;

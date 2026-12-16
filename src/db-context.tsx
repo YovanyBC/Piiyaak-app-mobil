@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import { Alert, AppState, type AppStateStatus } from "react-native";
+import { router } from "expo-router";
 import { openDatabaseSync, type SQLiteDatabase } from "expo-sqlite";
 import { Asset } from "expo-asset";
 import * as FileSystem from "expo-file-system/legacy";
@@ -33,6 +34,8 @@ import { syncNow, flushOutbox, type AuthError } from "./db/sync";
 import { refreshMediaAfterSync } from "./db/sync-media";
 import { syncCourses } from "./db/sync-courses";
 import { defaultMediaCache } from "./db/media-fs";
+import { OutboxLimitError, countsTowardCapacity } from "./db/outbox";
+import { shouldAutoSync } from "./db/auto-sync";
 import { useAuth } from "./auth";
 import { apiFetch } from "./api";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -62,6 +65,8 @@ interface DbContextValue {
   history: WordRow[];
   pushHistory: (word: WordRow) => void;
   pendingOutboxCount: number;
+  /** Pendientes que cuentan para el tope (favoritas, progreso; sin historial). */
+  pendingImportantCount: number;
   /** W3 — estado del seed ("Preparando contenido"). `null` = inactivo. */
   seedState: SeedState | null;
   retrySeed: () => Promise<void>;
@@ -76,6 +81,14 @@ const DbContext = createContext<DbContextValue | null>(null);
 
 const FAV_KEY = "piiyaak:favs";
 
+/** Aviso cuando se llega al tope de cambios guardados sin sesión. */
+function showLoginNeeded(message: string) {
+  Alert.alert("Guarda tus cambios en tu cuenta", message, [
+    { text: "Ahora no", style: "cancel" },
+    { text: "Iniciar sesión", onPress: () => router.push("/ajustes") },
+  ]);
+}
+
 export function DbProvider({ children }: { children: React.ReactNode }) {
   const { session, ready: authReady } = useAuth();
   const [store, setStore] = useState<WordStore | null>(null);
@@ -88,6 +101,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
   const [historyIds, setHistoryIds] = useState<string[]>([]);
   const [historyWords, setHistoryWords] = useState<WordRow[]>([]);
   const [pendingOutboxCount, setPendingOutboxCount] = useState(0);
+  const [pendingImportantCount, setPendingImportantCount] = useState(0);
   const storeRef = useRef<WordStore | null>(null);
   const courseStoreRef = useRef<CourseStore | null>(null);
   const dbRef = useRef<SQLiteDatabase | null>(null);
@@ -419,6 +433,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     try {
       const p = await storeRef.current.pendingOutbox();
       setPendingOutboxCount(p.length);
+      setPendingImportantCount(p.filter((r) => countsTowardCapacity(r.entity)).length);
     } catch {
       // ignore
     }
@@ -554,6 +569,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     if (store) {
       const op = isFav ? "favorite.remove" : "favorite.add";
       const payload = JSON.stringify({ wordId: word.id });
+      try {
       await enqueueAndTryPush(
         "favorite",
         op,
@@ -567,6 +583,16 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
               )
           : undefined
       );
+      } catch (e) {
+        if (e instanceof OutboxLimitError) {
+          // Tope alcanzado sin sesión: se deshace el cambio y se invita a
+          // iniciar sesión (no se pierde nada de lo ya guardado).
+          setFavorites(favorites);
+          showLoginNeeded(e.message);
+          return;
+        }
+        throw e;
+      }
     }
   };
 
@@ -594,6 +620,52 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
     }
     setHistoryIds((prev) => [word.id, ...prev.filter((x) => x !== word.id)].slice(0, 50));
   };
+
+  // Sincronización automática: al abrir la app (store listo) y al volver a
+  // ella, si la última sincronización tiene más de 7 días. Silenciosa:
+  // un fallo (sin conexión) no muestra error y se reintenta más tarde.
+  const syncRef = useRef(sync);
+  syncRef.current = sync;
+  const lastSyncRef = useRef(lastSync);
+  lastSyncRef.current = lastSync;
+  const syncingRef = useRef(syncing);
+  syncingRef.current = syncing;
+  const autoAttemptRef = useRef<number | null>(null);
+  const maybeAutoSync = () => {
+    const nowMs = Date.now();
+    if (
+      !storeRef.current ||
+      seedState !== null ||
+      !shouldAutoSync({
+        lastSync: lastSyncRef.current,
+        lastAttemptMs: autoAttemptRef.current,
+        nowMs,
+        syncing: syncingRef.current,
+      })
+    ) {
+      return;
+    }
+    autoAttemptRef.current = nowMs;
+    syncRef.current().catch(() => {
+      // best-effort: sin conexión se reintenta al volver a la app
+    });
+  };
+  const maybeAutoSyncRef = useRef(maybeAutoSync);
+  maybeAutoSyncRef.current = maybeAutoSync;
+
+  useEffect(() => {
+    if (!store) return;
+    // Pequeña espera: deja terminar el chequeo de seed al abrir la app.
+    const t = setTimeout(() => maybeAutoSyncRef.current(), 4000);
+    return () => clearTimeout(t);
+  }, [store]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state: AppStateStatus) => {
+      if (state === "active") maybeAutoSyncRef.current();
+    });
+    return () => sub.remove();
+  }, []);
 
   // flush on foreground
   useEffect(() => {
@@ -628,6 +700,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       history: historyWords,
       pushHistory,
       pendingOutboxCount,
+      pendingImportantCount,
       seedState,
       retrySeed,
       continueTextOnly,
@@ -636,7 +709,7 @@ export function DbProvider({ children }: { children: React.ReactNode }) {
       acceptUpdate,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [store, courseStore, syncing, syncProgress, lastSync, favorites, historyWords, pendingOutboxCount, seedState, notice]
+    [store, courseStore, syncing, syncProgress, lastSync, favorites, historyWords, pendingOutboxCount, pendingImportantCount, seedState, notice]
   );
   return <DbContext.Provider value={value}>{children}</DbContext.Provider>;
 }

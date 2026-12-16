@@ -2,7 +2,12 @@ import type { WordRow } from "./types";
 import type { WordStore } from "./sqlite-store";
 import type { MediaManifestRow, MediaKind } from "./media-cache";
 import { manifestKey } from "./media-cache";
-import { checkOutboxCapacity, checkOutboxPayloadSize } from "./outbox";
+import {
+  HISTORY_PENDING_MAX,
+  checkOutboxCapacity,
+  checkOutboxPayloadSize,
+  countsTowardCapacity,
+} from "./outbox";
 import { normalize } from "../normalize";
 import { shuffle } from "../lib/game-random";
 
@@ -125,7 +130,19 @@ export class MemoryWordStore implements WordStore {
 
   async addOutbox(entity: string, op: string, payload: string): Promise<void> {
     checkOutboxPayloadSize(payload);
-    checkOutboxCapacity(this.outbox.filter((r) => r.syncedAt === null).length);
+    if (!countsTowardCapacity(entity)) {
+      // Historial: tope propio; se descartan los pendientes más viejos.
+      const pendingHistory = this.outbox.filter((r) => r.syncedAt === null && r.entity === entity);
+      const excess = pendingHistory.length - (HISTORY_PENDING_MAX - 1);
+      if (excess > 0) {
+        const drop = new Set(pendingHistory.slice(0, excess).map((r) => r.id));
+        this.outbox = this.outbox.filter((r) => !drop.has(r.id));
+      }
+    } else {
+      checkOutboxCapacity(
+        this.outbox.filter((r) => r.syncedAt === null && countsTowardCapacity(r.entity)).length
+      );
+    }
     this.outbox.push({ id: this.nextOutboxId++, entity, op, payload, createdAt: new Date().toISOString(), syncedAt: null });
   }
 

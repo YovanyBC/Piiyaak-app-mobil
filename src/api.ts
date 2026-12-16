@@ -107,7 +107,7 @@ export async function loginRequest(
  * por defecto que dirige a la web.
  */
 export const REGISTRATION_DISABLED_MESSAGE =
-  "Para crear tu cuenta, registrate en la web con Google y después creá tu contraseña en tu perfil para entrar acá.";
+  "Para crear tu cuenta, regístrate en la web con Google (piiyaak.com) y después crea tu contraseña en tu perfil para entrar aquí.";
 
 export async function registerRequest(
   email: string,

@@ -31,6 +31,7 @@ export interface DbDouble {
   history: WordRow[];
   pushHistory: jest.Mock<(word: WordRow) => void>;
   pendingOutboxCount: number;
+  pendingImportantCount: number;
   seedState: null;
   retrySeed: jest.Mock<() => Promise<void>>;
   continueTextOnly: jest.Mock<() => void>;
@@ -57,6 +58,7 @@ export function createDbDouble(overrides: Partial<DbDouble> = {}): DbDouble {
     history: [],
     pushHistory: jest.fn(() => undefined),
     pendingOutboxCount: 0,
+    pendingImportantCount: 0,
     seedState: null,
     retrySeed: jest.fn(async () => undefined),
     continueTextOnly: jest.fn(() => undefined),
