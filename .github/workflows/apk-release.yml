@@ -33,6 +33,10 @@ permissions:
 
 jobs:
   apk:
+    # La compilación dominical solo publica si la variable del repositorio
+    # APK_AUTO_PUBLICAR vale "true" (pausada mientras la publicación siga en
+    # el repositorio de MalvarezU). El botón manual no cambia.
+    if: github.event_name != 'schedule' || vars.APK_AUTO_PUBLICAR == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
