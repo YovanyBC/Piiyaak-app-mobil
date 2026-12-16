@@ -117,7 +117,7 @@ export function seedErrorCopy(error: unknown): string {
       case "espacio":
         return "Espacio insuficiente para descargar el contenido.";
       case "red":
-        return "No se pudo descargar el contenido. Revisá tu conexión.";
+        return "No se pudo descargar el contenido. Revisa tu conexión.";
       case "stale":
         return "El contenido publicado cambió durante la descarga.";
       case "manifiesto":

@@ -115,7 +115,7 @@ function ResumeBand({
           ? `${next.moduleIndex}.${next.lessonNumber} `
           : ""
       }${next.title}`
-    : "Curso completado · repasá desde el inicio";
+    : "Curso completado · repasa desde el inicio";
 
   return (
     <Card style={styles.resumeBand} accessibilityLabel={`Continuar ${course.title}`}>
@@ -239,7 +239,7 @@ export default function Cursos() {
         }
         await loadCourses();
       } catch {
-        setSyncError("No se pudo sincronizar. Revisá la conexión e intentá de nuevo.");
+        setSyncError("No se pudo sincronizar. Revisa la conexión e intenta de nuevo.");
       } finally {
         setSyncing(false);
       }
@@ -327,7 +327,7 @@ export default function Cursos() {
       }
       await loadCourses();
     } catch {
-      setSyncError("No se pudo sincronizar. Revisá la conexión e intentá de nuevo.");
+      setSyncError("No se pudo sincronizar. Revisa la conexión e intenta de nuevo.");
     } finally {
       setSyncing(false);
     }

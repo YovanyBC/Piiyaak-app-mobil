@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { BookOpen, Volume2, Heart } from "lucide-react-native";
+import { Volume2, Heart } from "lucide-react-native";
 import { useDb } from "../../db-context";
-import { theme, fonts, spacing } from "../../theme";
+import { theme, spacing } from "../../theme";
 import type { WordRow } from "../../db/types";
 import { createAudioPlayer, type AudioPlayer } from "../../audio-player";
 import { resolveAudioUri } from "../../audio";
@@ -140,42 +140,27 @@ export default function Ficha() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <WordIllustration url={illustrationSrc} alt={word.spanish} />
-        <ThemedText variant="word" style={styles.spanishTitle}>
-          {word.spanish}
-        </ThemedText>
-        <View style={styles.nyRow}>
-          <BookOpen size={20} color={theme.primary} />
-          <ThemedText variant="caption" style={styles.nyLabel}>
-            Nasa Yuwe:
-          </ThemedText>
-          {word.nasaYuwe ? (
-            <ThemedText variant="body" style={styles.nyWord}>
+        {/* Entrega 1: Nasa Yuwe como título (mantener pulsado para copiar),
+            español debajo y sin pronunciación entre corchetes. */}
+        {word.nasaYuwe ? (
+          <View style={styles.titleBlock}>
+            <ThemedText
+              variant="word"
+              style={styles.title}
+              selectable
+              accessibilityLanguage="pbb"
+              accessibilityRole="header"
+            >
               {word.nasaYuwe}
             </ThemedText>
-          ) : (
-            <ThemedText variant="body" style={styles.muted}>
-              Traducción no disponible aún
+            <ThemedText variant="body" style={styles.subtitle}>
+              {word.spanish}
             </ThemedText>
-          )}
-        </View>
-        {word.pronunciation ? (
-          <Card>
-            <View style={styles.pronHeader}>
-              <Volume2 size={20} color={theme.primary} />
-              <ThemedText variant="caption" style={styles.pronCaption}>
-                Pronunciación fonética
-              </ThemedText>
-            </View>
-            <ThemedText variant="heading" style={styles.pronText}>
-              [{word.pronunciation}]
-            </ThemedText>
-          </Card>
+          </View>
         ) : (
-          <Card style={styles.mutedCard}>
-            <ThemedText variant="body" style={styles.muted}>
-              Pronunciación no disponible
-            </ThemedText>
-          </Card>
+          <ThemedText variant="word" style={styles.title} accessibilityRole="header">
+            {word.spanish}
+          </ThemedText>
         )}
         {word.audioUrl ? (
           <Button
@@ -187,13 +172,7 @@ export default function Ficha() {
             style={styles.fullWidth}
           />
         ) : null}
-        {word.category ? (
-          <Chip label={word.category} tone="accent" />
-        ) : (
-          <ThemedText variant="caption" style={styles.muted}>
-            Categoría desconocida
-          </ThemedText>
-        )}
+        {word.category ? <Chip label={word.category} tone="accent" /> : null}
         {word.culturalContext ? (
           <Card>
             <ThemedText variant="body">{word.culturalContext}</ThemedText>
@@ -225,7 +204,7 @@ export default function Ficha() {
 const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: {
-    gap: spacing.md,
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
@@ -236,36 +215,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   muted: { color: theme.muted },
-  spanishTitle: {
+  titleBlock: { gap: 2 },
+  title: {
     color: theme.primary,
   },
-  nyRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    flexWrap: "wrap",
-  },
-  nyLabel: {
+  subtitle: {
     color: theme.muted,
-  },
-  nyWord: {
-    fontFamily: fonts.serifSemibold,
-    color: theme.primary,
-  },
-  pronHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  pronCaption: {
-    color: theme.muted,
-  },
-  pronText: {
-    color: theme.primary,
-  },
-  mutedCard: {
-    backgroundColor: theme.background,
+    fontSize: 18,
   },
   fullWidth: {
     width: "100%",

@@ -73,7 +73,7 @@ describe("Ficha (pantalla)", () => {
     expect(screen.getByText("Cargando ficha...")).toBeTruthy();
   });
 
-  it("muestra la traducción, la pronunciación y la categoría", async () => {
+  it("muestra el Nasa Yuwe como título, el español y la categoría, sin pronunciación", async () => {
     const store = new MemoryWordStore();
     await store.upsertWords([
       makeWord({
@@ -89,8 +89,8 @@ describe("Ficha (pantalla)", () => {
     render(<Ficha />);
 
     expect(await screen.findByText("casa")).toBeTruthy();
-    expect(screen.getByText("tsa")).toBeTruthy();
-    expect(screen.getByText("[tsa]")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "tsa" })).toBeTruthy();
+    expect(screen.queryByText("[tsa]")).toBeNull();
     expect(screen.getByText("hogar")).toBeTruthy();
   });
 
@@ -149,7 +149,7 @@ describe("Ficha (pantalla)", () => {
     expect(uri).not.toContain("https://cdn.test");
   });
 
-  it("avisa cuando la palabra no tiene traducción, pronunciación ni categoría", async () => {
+  it("sin traducción usa el español como título y no muestra avisos internos", async () => {
     const store = new MemoryWordStore();
     await store.upsertWords([
       makeWord({
@@ -165,9 +165,9 @@ describe("Ficha (pantalla)", () => {
     render(<Ficha />);
     await screen.findByText("casa");
 
-    expect(screen.getByText("Traducción no disponible aún")).toBeTruthy();
-    expect(screen.getByText("Pronunciación no disponible")).toBeTruthy();
-    expect(screen.getByText("Categoría desconocida")).toBeTruthy();
+    expect(screen.getByRole("header", { name: "casa" })).toBeTruthy();
+    expect(screen.queryByText(/Pronunciación/)).toBeNull();
+    expect(screen.queryByText("Categoría desconocida")).toBeNull();
   });
 
   it("reproduce el audio de la palabra", async () => {
