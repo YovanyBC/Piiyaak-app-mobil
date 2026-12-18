@@ -10,7 +10,7 @@ import { resolveAudioUri } from "../../audio";
 import { resolveIllustrationUri } from "../../illustrations";
 import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
-import { agruparEscrituras, obtenerFicha, urlColaborar, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
+import { agruparEscrituras, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -264,11 +264,6 @@ export default function Ficha() {
           }
           style={styles.fullWidth}
         />
-        {ficha ? (
-          <ThemedText variant="body" style={styles.link} onPress={() => abrir(urlColaborar(word.id))}>
-            ¿Conoces esta palabra? Colabora en piiyaak.com
-          </ThemedText>
-        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -306,5 +301,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   bold: { fontWeight: "600" },
   territorios: { gap: spacing.xs, marginTop: spacing.xs },
-  link: { color: theme.terracota, textAlign: "center", marginTop: spacing.sm },
 });

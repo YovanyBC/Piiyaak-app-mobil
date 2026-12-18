@@ -71,7 +71,7 @@ export async function obtenerFicha(id: string): Promise<FichaPublica | null> {
 /** Página de la web que explica la fuente o el territorio. */
 export const urlFuentes = (codigo?: string | null) => `${API_BASE_URL}/fuentes${codigo ? `#${codigo}` : ""}`;
 export const urlTerritorio = (id: string | null) => `${API_BASE_URL}/territorios${id ? `/${id}` : ""}`;
-export const urlColaborar = (wordId: string) => `${API_BASE_URL}/diccionario?palabra=${encodeURIComponent(wordId)}`;
+export const urlColaborar = () => `${API_BASE_URL}/revision/colaborar`;
 
 export function _limpiarCache() {
   cache.clear();
