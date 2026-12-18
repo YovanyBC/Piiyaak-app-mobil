@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { Linking, Pressable, ScrollView, View, StyleSheet } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Volume2, Heart } from "lucide-react-native";
 import { useDb } from "../../db-context";
@@ -10,6 +10,7 @@ import { resolveAudioUri } from "../../audio";
 import { resolveIllustrationUri } from "../../illustrations";
 import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
+import { agruparEscrituras, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,6 +19,8 @@ export default function Ficha() {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [illustrationSrc, setIllustrationSrc] = useState<string | null>(null);
+  const [ficha, setFicha] = useState<FichaPublica | null>(null);
+  const [verTerritorios, setVerTerritorios] = useState(false);
   const playerRef = useRef<AudioPlayer | null>(null);
   const loadedRef = useRef(false);
 
@@ -48,6 +51,15 @@ export default function Ficha() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, id]);
+
+  // Ficha comunitaria (con conexión): sello, otros territorios y temas.
+  useEffect(() => {
+    let alive = true;
+    if (id) void obtenerFicha(String(id)).then((f) => alive && setFicha(f));
+    return () => {
+      alive = false;
+    };
+  }, [id]);
 
   useEffect(() => {
     return () => {
@@ -99,6 +111,12 @@ export default function Ficha() {
   }
 
   const isFav = favorites.includes(word.id);
+
+  const grupos = ficha ? agruparEscrituras(ficha.escrituras) : { principal: null, otras: [] };
+  const principalTerr = ficha?.escrituras.find((e) => e.principal) ?? null;
+  const igualEn = grupos.principal?.territorios.filter((t) => t.id !== principalTerr?.territorioId) ?? [];
+  const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
+  const abrir = (url: string) => void Linking.openURL(url).catch(() => {});
 
   const togglePlay = async () => {
     if (!word.audioUrl || loading) return;
@@ -156,6 +174,14 @@ export default function Ficha() {
             <ThemedText variant="body" style={styles.subtitle}>
               {word.spanish}
             </ThemedText>
+            {ficha && ficha.glosas.length > 0 ? (
+              <ThemedText variant="body" style={styles.small}>También: {ficha.glosas.join(", ")}</ThemedText>
+            ) : null}
+            {principalTerr?.territorio ? (
+              <ThemedText variant="body" style={styles.small} onPress={() => abrir(urlTerritorio(principalTerr.territorioId))}>
+                Escritura de {principalTerr.territorio}
+              </ThemedText>
+            ) : null}
           </View>
         ) : (
           <ThemedText variant="word" style={styles.title} accessibilityRole="header">
@@ -172,11 +198,53 @@ export default function Ficha() {
             style={styles.fullWidth}
           />
         ) : null}
-        {word.category ? <Chip label={word.category} tone="accent" /> : null}
+        <View style={styles.chips}>
+          {ficha?.categoria || word.category ? <Chip label={ficha?.categoria ?? word.category ?? ""} tone="accent" /> : null}
+          {ficha ? (
+            <Chip
+              label={ficha.sello.texto}
+              tone={ficha.sello.tipo === "VALIDADO" ? "success" : "neutral"}
+              onPress={ficha.sello.tipo === "VALIDADO" ? undefined : () => abrir(urlFuentes(ficha.sello.codigo))}
+            />
+          ) : null}
+        </View>
         {word.culturalContext ? (
           <Card>
             <ThemedText variant="body">{word.culturalContext}</ThemedText>
           </Card>
+        ) : null}
+        {totalOtros > 0 ? (
+          <Card>
+            <Pressable accessibilityRole="button" onPress={() => setVerTerritorios((v) => !v)}>
+              <ThemedText variant="body" style={styles.bold}>
+                En otros territorios ({totalOtros}) {verTerritorios ? "▲" : "▼"}
+              </ThemedText>
+            </Pressable>
+            {verTerritorios ? (
+              <View style={styles.territorios}>
+                {igualEn.length > 0 ? (
+                  <ThemedText variant="body">
+                    Se escribe igual en: {igualEn.map((t) => t.corto).join(", ")}
+                  </ThemedText>
+                ) : null}
+                {grupos.otras.map((g) => (
+                  <ThemedText key={g.forma} variant="body">
+                    <ThemedText variant="body" style={styles.bold}>{g.forma}</ThemedText>
+                    {"  "}
+                    {g.territorios.map((t) => t.corto).join(", ")}
+                    {g.sello.tipo === "VALIDADO" ? " · Validado" : ""}
+                  </ThemedText>
+                ))}
+              </View>
+            ) : null}
+          </Card>
+        ) : null}
+        {ficha && ficha.temas.length > 0 ? (
+          <View style={styles.chips}>
+            {ficha.temas.map((t) => (
+              <Chip key={t} label={t} />
+            ))}
+          </View>
         ) : null}
         {word.examples ? (
           <ThemedText variant="body" style={styles.examples}>
@@ -229,4 +297,8 @@ const styles = StyleSheet.create({
   examples: {
     fontStyle: "italic",
   },
+  small: { color: theme.muted, fontSize: 14 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  bold: { fontWeight: "600" },
+  territorios: { gap: spacing.xs, marginTop: spacing.xs },
 });

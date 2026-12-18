@@ -23,6 +23,7 @@ import {
 import { useAuth, AUTH_UI_ENABLED } from "../auth";
 import { useDb } from "../db-context";
 import { API_BASE_URL } from "../api";
+import { urlColaborar } from "../ficha-publica";
 import { SOFT_LOGIN_PROMPT_AT } from "../db/outbox";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale, fonts } from "../theme";
@@ -314,6 +315,27 @@ export default function Ajustes() {
               onPress={handleSendPending}
             />
           ) : null}
+        </Card>
+
+        {/* Apoya PIIYAAK: la invitación a colaborar vive aquí, no en las fichas. */}
+        <Card style={styles.card}>
+          <ThemedText variant="heading" style={styles.sectionTitle}>
+            Apoya PIIYAAK
+          </ThemedText>
+          <ThemedText variant="body">
+            ¿Sabes Nasa Yuwe? Puedes colaborar en la construcción y corrección de la escritura según tu territorio. Tus
+            propuestas las revisan los representantes elegidos por la comunidad.
+          </ThemedText>
+          <Button
+            title="Quiero colaborar"
+            variant="primary"
+            onPress={() => Linking.openURL(urlColaborar()).catch(() => {})}
+          />
+          <Button
+            title="Presta tu voz o dona"
+            variant="secondary"
+            onPress={() => Linking.openURL(`${API_BASE_URL}/apoya`).catch(() => {})}
+          />
         </Card>
       </ScrollView>
     </Screen>
