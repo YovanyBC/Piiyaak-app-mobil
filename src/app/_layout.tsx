@@ -13,6 +13,8 @@ import {
 import { theme, fonts } from "../theme";
 import { Home, ArrowDownAZ, Heart, History, Settings } from "lucide-react-native";
 import { Image, Text, View } from "react-native";
+import { useEffect } from "react";
+import { iniciarIconoAlterno } from "../icono-alterno";
 import { AuthProvider } from "../auth";
 import { DbProvider } from "../db-context";
 
@@ -30,6 +32,8 @@ const FONT_MAP = {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(FONT_MAP);
+  // Ícono de la app: alterna entre el símbolo y Sxita cada dos semanas.
+  useEffect(() => iniciarIconoAlterno(), []);
   if (!fontsLoaded) {
     // Carga en milisegundos desde el APK: sin fuente = sin render.
     return null;

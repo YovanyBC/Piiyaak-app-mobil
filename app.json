@@ -32,7 +32,8 @@
       "expo-asset",
       "expo-secure-store",
       "expo-sqlite",
-      "expo-font"
+      "expo-font",
+      "./plugins/with-iconos-alternos"
     ],
     "experiments": {
       "typedRoutes": true
