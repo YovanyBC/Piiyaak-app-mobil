@@ -194,6 +194,12 @@ jobs:
             --file dist/apk-latest.json \
             --key "apk/latest.json" \
             --content-type "application/json"
+          # Puntero propio de PIIYAAK: la página de descarga lee este archivo,
+          # que el repositorio anterior no escribe.
+          bun run --silent scripts/upload-apk-to-r2.ts \
+            --file dist/apk-latest.json \
+            --key "apk/publica.json" \
+            --content-type "application/json"
           echo "APK publicada: $R2_PUBLIC_BASE_URL/$key"
 
       - name: Resumen
