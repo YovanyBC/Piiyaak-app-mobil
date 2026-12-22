@@ -15,12 +15,13 @@ export function iconoDelPeriodo(fecha = new Date()): "IconoSimbolo" | "IconoSxit
  * no interrumpe a nadie. Sin módulo nativo (web, Expo Go) no hace nada.
  */
 export function iniciarIconoAlterno(): () => void {
-  if (!IconoApp) return () => {}
+  const modulo = IconoApp
+  if (!modulo) return () => {}
   const sub = AppState.addEventListener("change", (estado) => {
     if (estado !== "background") return
     try {
       const deseado = iconoDelPeriodo()
-      if (IconoApp.actual() !== deseado) IconoApp.cambiar(deseado)
+      if (modulo.actual() !== deseado) modulo.cambiar(deseado)
     } catch {
       // Si el lanzador no lo permite, se queda el ícono actual.
     }
