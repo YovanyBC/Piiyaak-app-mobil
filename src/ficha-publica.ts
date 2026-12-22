@@ -19,6 +19,7 @@ export type EscrituraPublica = {
   territorioCorto?: string | null;
   principal: boolean;
   sello: Sello;
+  audios?: { url: string }[];
 };
 
 export type FichaPublica = {
@@ -33,22 +34,30 @@ export type GrupoEscritura = {
   forma: string;
   territorios: { id: string | null; nombre: string; corto: string }[];
   sello: Sello;
+  audioUrl: string | null;
 };
 
 /** Varios territorios que escriben igual → una sola línea (como en la web). */
 export function agruparEscrituras(escrituras: EscrituraPublica[]): { principal: GrupoEscritura | null; otras: GrupoEscritura[] } {
   const grupos = new Map<string, GrupoEscritura & { principal: boolean }>();
   for (const e of escrituras) {
-    const g = grupos.get(e.forma) ?? { forma: e.forma, territorios: [], sello: e.sello, principal: false };
+    const g = grupos.get(e.forma) ?? { forma: e.forma, territorios: [], sello: e.sello, audioUrl: null, principal: false };
+    if (!g.audioUrl && e.audios?.[0]?.url) g.audioUrl = e.audios[0].url;
     if (e.territorio) g.territorios.push({ id: e.territorioId, nombre: e.territorio, corto: e.territorioCorto ?? e.territorio });
     g.principal = g.principal || e.principal;
     if (e.sello.tipo !== "VALIDADO" && g.sello.tipo === "VALIDADO") g.sello = e.sello;
     grupos.set(e.forma, g);
   }
   const lista = [...grupos.values()];
-  const limpiar = ({ forma, territorios, sello }: GrupoEscritura): GrupoEscritura => ({ forma, territorios, sello });
+  const limpiar = ({ forma, territorios, sello, audioUrl }: GrupoEscritura): GrupoEscritura => ({ forma, territorios, sello, audioUrl });
   const p = lista.find((g) => g.principal);
   return { principal: p ? limpiar(p) : null, otras: lista.filter((g) => !g.principal).map(limpiar) };
+}
+
+/** Escritura del territorio elegido (o null si no tiene forma registrada). */
+export function escrituraDeTerritorio(ficha: FichaPublica | null, territorioId: string | null): EscrituraPublica | null {
+  if (!ficha || !territorioId) return null;
+  return ficha.escrituras.find((e) => e.territorioId === territorioId) ?? null;
 }
 
 const cache = new Map<string, FichaPublica | null>();

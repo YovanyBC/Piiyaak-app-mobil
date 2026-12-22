@@ -10,7 +10,8 @@ import { resolveAudioUri } from "../../audio";
 import { resolveIllustrationUri } from "../../illustrations";
 import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
-import { agruparEscrituras, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
+import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
+import { useMiTerritorio } from "../../mi-territorio";
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -23,6 +24,17 @@ export default function Ficha() {
   const [verTerritorios, setVerTerritorios] = useState(false);
   const playerRef = useRef<AudioPlayer | null>(null);
   const loadedRef = useRef(false);
+  const otroRef = useRef<AudioPlayer | null>(null);
+  const [miTerritorio] = useMiTerritorio(store);
+
+  // Forma y audio según «Mi territorio»: si el territorio tiene su forma, se
+  // muestra esa y suena su grabación (o ninguna, nunca la de otra forma).
+  const terrEsc = escrituraDeTerritorio(ficha, miTerritorio);
+  const tituloNasa = terrEsc?.forma ?? word?.nasaYuwe ?? null;
+  const audioUrl = terrEsc
+    ? terrEsc.audios?.[0]?.url ?? (terrEsc.forma === word?.nasaYuwe ? word?.audioUrl ?? null : null)
+    : word?.audioUrl ?? null;
+  const audioPropio = audioUrl !== null && audioUrl === word?.audioUrl;
 
   const getPlayer = (): AudioPlayer => {
     if (!playerRef.current) playerRef.current = createAudioPlayer();
@@ -90,13 +102,14 @@ export default function Ficha() {
     };
   }, [word]);
 
-  // unload sound when word changes
+  // unload sound when word or its audio (territorio) changes
   useEffect(() => {
     return () => {
       unloadPlayer();
+      otroRef.current?.unload().catch(() => {});
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, audioUrl]);
 
   if (!word) {
     return (
@@ -117,9 +130,22 @@ export default function Ficha() {
   const igualEn = grupos.principal?.territorios.filter((t) => t.id !== principalTerr?.territorioId) ?? [];
   const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
   const abrir = (url: string) => void Linking.openURL(url).catch(() => {});
+  const territorioMostrado = terrEsc ?? principalTerr;
+
+  // Audio de una forma de otro territorio (lista «En otros territorios»).
+  const reproducirOtro = async (url: string) => {
+    try {
+      if (!otroRef.current) otroRef.current = createAudioPlayer();
+      await otroRef.current.unload().catch(() => {});
+      await otroRef.current.load(url, () => {});
+      await otroRef.current.play();
+    } catch {
+      // sin conexión
+    }
+  };
 
   const togglePlay = async () => {
-    if (!word.audioUrl || loading) return;
+    if (!audioUrl || loading) return;
     const player = getPlayer();
     if (loadedRef.current) {
       if (playing) {
@@ -135,9 +161,9 @@ export default function Ficha() {
     setLoading(true);
     try {
       const uri = await resolveAudioUri({
-        id: word.id,
-        audioUrl: word.audioUrl,
-        audioSha256: word.audioSha256 ?? null,
+        id: audioPropio ? word.id : `${word.id}-${miTerritorio ?? "t"}`,
+        audioUrl,
+        audioSha256: audioPropio ? word.audioSha256 ?? null : null,
       });
       await player.load(uri, () => setPlaying(false));
       loadedRef.current = true;
@@ -169,7 +195,7 @@ export default function Ficha() {
               accessibilityLanguage="pbb"
               accessibilityRole="header"
             >
-              {word.nasaYuwe}
+              {tituloNasa}
             </ThemedText>
             <ThemedText variant="body" style={styles.subtitle}>
               {word.spanish}
@@ -177,9 +203,9 @@ export default function Ficha() {
             {ficha && ficha.glosas.length > 0 ? (
               <ThemedText variant="body" style={styles.small}>También: {ficha.glosas.join(", ")}</ThemedText>
             ) : null}
-            {principalTerr?.territorio ? (
-              <ThemedText variant="body" style={styles.small} onPress={() => abrir(urlTerritorio(principalTerr.territorioId))}>
-                Escritura de {principalTerr.territorio}
+            {territorioMostrado?.territorio ? (
+              <ThemedText variant="body" style={styles.small} onPress={() => abrir(urlTerritorio(territorioMostrado.territorioId))}>
+                Escritura de {territorioMostrado.territorio}
               </ThemedText>
             ) : null}
           </View>
@@ -188,7 +214,7 @@ export default function Ficha() {
             {word.spanish}
           </ThemedText>
         )}
-        {word.audioUrl ? (
+        {audioUrl ? (
           <Button
             title={loading ? "..." : playing ? "Pausar" : "Reproducir"}
             onPress={togglePlay}
@@ -228,12 +254,24 @@ export default function Ficha() {
                   </ThemedText>
                 ) : null}
                 {grupos.otras.map((g) => (
-                  <ThemedText key={g.forma} variant="body">
-                    <ThemedText variant="body" style={styles.bold}>{g.forma}</ThemedText>
-                    {"  "}
-                    {g.territorios.map((t) => t.corto).join(", ")}
-                    {g.sello.tipo === "VALIDADO" ? " · Validado" : ""}
-                  </ThemedText>
+                  <View key={g.forma} style={styles.otraFila}>
+                    <ThemedText variant="body" style={styles.otraTexto}>
+                      <ThemedText variant="body" style={styles.bold}>{g.forma}</ThemedText>
+                      {"  "}
+                      {g.territorios.map((t) => t.corto).join(", ")}
+                      {g.sello.tipo === "VALIDADO" ? " · Validado" : ""}
+                    </ThemedText>
+                    {g.audioUrl ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Escuchar ${g.forma}`}
+                        onPress={() => void reproducirOtro(g.audioUrl as string)}
+                        hitSlop={8}
+                      >
+                        <Volume2 size={20} color={theme.primary} />
+                      </Pressable>
+                    ) : null}
+                  </View>
                 ))}
               </View>
             ) : null}
@@ -270,6 +308,8 @@ export default function Ficha() {
 }
 
 const styles = StyleSheet.create({
+  otraFila: { flexDirection: "row", alignItems: "center", gap: 8 },
+  otraTexto: { flex: 1 },
   scroll: { flex: 1 },
   content: {
     gap: spacing.sm,

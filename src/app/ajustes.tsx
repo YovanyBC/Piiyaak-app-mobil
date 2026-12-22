@@ -24,6 +24,7 @@ import { useAuth, AUTH_UI_ENABLED } from "../auth";
 import { useDb } from "../db-context";
 import { API_BASE_URL } from "../api";
 import { urlColaborar } from "../ficha-publica";
+import { obtenerTerritorios, useMiTerritorio, type TerritorioApp } from "../mi-territorio";
 import { SOFT_LOGIN_PROMPT_AT } from "../db/outbox";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale, fonts } from "../theme";
@@ -69,6 +70,15 @@ export default function Ajustes() {
     pendingImportantCount,
   } = useDb();
   const router = useRouter();
+  const [miTerritorio, setMiTerritorio] = useMiTerritorio(store);
+  const [territorios, setTerritorios] = useState<TerritorioApp[]>([]);
+  useEffect(() => {
+    let vivo = true;
+    void obtenerTerritorios(store).then((l) => vivo && setTerritorios(l));
+    return () => {
+      vivo = false;
+    };
+  }, [store]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -315,6 +325,26 @@ export default function Ajustes() {
               onPress={handleSendPending}
             />
           ) : null}
+        </Card>
+
+        {/* Mi territorio: decide qué forma escrita y qué audio se ven en la ficha. */}
+        <Card style={styles.card}>
+          <ThemedText variant="heading" style={styles.sectionTitle}>
+            Mi territorio
+          </ThemedText>
+          <ThemedText variant="body">
+            Elige tu territorio para ver en las fichas la forma escrita y el audio de allí, cuando estén registrados.
+          </ThemedText>
+          {territorios.length === 0 ? (
+            <ThemedText variant="body">Conéctate a internet para cargar la lista de territorios.</ThemedText>
+          ) : (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              <Chip label="Todos" selected={!miTerritorio} onPress={() => setMiTerritorio(null)} />
+              {territorios.map((t) => (
+                <Chip key={t.id} label={t.corto} selected={miTerritorio === t.id} onPress={() => setMiTerritorio(t.id)} />
+              ))}
+            </View>
+          )}
         </Card>
 
         {/* Apoya PIIYAAK: la invitación a colaborar vive aquí, no en las fichas. */}
