@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router";
+import { Tabs, router } from "expo-router";
 import { useFonts } from "expo-font";
 import {
   Inter_400Regular,
@@ -11,14 +11,32 @@ import {
   SourceSerif4_700Bold,
 } from "@expo-google-fonts/source-serif-4";
 import { theme, fonts } from "../theme";
-import { Home, ArrowDownAZ, Heart, History, Settings } from "lucide-react-native";
-import { Image, Text, View } from "react-native";
+import { Home, ArrowDownAZ, Heart, History, Settings, ArrowLeft } from "lucide-react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useEffect } from "react";
 import { iniciarIconoAlterno } from "../icono-alterno";
 import { AuthProvider } from "../auth";
 import { DbProvider } from "../db-context";
 
 const logoWhite = require("../../assets/logo-white.png");
+
+/** Flecha «Volver» para las pantallas que no están en la barra inferior. */
+function Volver() {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Volver"
+      hitSlop={12}
+      style={{ paddingHorizontal: 12 }}
+      onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))}
+    >
+      <ArrowLeft color={theme.onTint} size={22} />
+    </Pressable>
+  );
+}
+
+/** Opciones de una pantalla oculta de la barra: sin pestaña y con «Volver». */
+const oculta = (title: string) => ({ href: null, title, headerLeft: () => <Volver /> });
 
 /** Fuentes offline desde instalación (al binario del APK, sin red). */
 const FONT_MAP = {
@@ -43,6 +61,9 @@ export default function RootLayout() {
     <AuthProvider>
       <DbProvider>
         <Tabs
+          // «Atrás» vuelve a la pantalla anterior (la lista, el juego o la
+          // ficha donde estaba), no siempre a Inicio.
+          backBehavior="history"
           screenOptions={{
             headerStyle: { backgroundColor: theme.montana },
             headerTintColor: theme.onTint,
@@ -72,18 +93,19 @@ export default function RootLayout() {
           <Tabs.Screen name="favoritos" options={{ title: "Favoritas", tabBarIcon: ({ color, size }) => <Heart color={color} size={size} /> }} />
           <Tabs.Screen name="historial" options={{ title: "Historial", tabBarIcon: ({ color, size }) => <History color={color} size={size} /> }} />
           <Tabs.Screen name="ajustes" options={{ title: "Ajustes", tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }} />
-          <Tabs.Screen name="ficha/[id]" options={{ href: null, title: "Ficha" }} />
-          <Tabs.Screen name="juegos/index" options={{ href: null, title: "Juegos" }} />
-          <Tabs.Screen name="juegos/flashcards" options={{ href: null, title: "Flashcards" }} />
-          <Tabs.Screen name="juegos/relacionar" options={{ href: null, title: "Relaciona" }} />
-          <Tabs.Screen name="juegos/completar" options={{ href: null, title: "Completar" }} />
-          <Tabs.Screen name="juegos/ordena" options={{ href: null, title: "Ordena" }} />
-          <Tabs.Screen name="juegos/escucha" options={{ href: null, title: "Escucha" }} />          <Tabs.Screen name="cursos/index" options={{ href: null, title: "Cursos" }} />
-          <Tabs.Screen name="cursos/[id]" options={{ href: null, title: "Curso" }} />
-          <Tabs.Screen name="cursos/leccion/[id]" options={{ href: null, title: "Lección" }} />
-          <Tabs.Screen name="registro" options={{ href: null, title: "Registro" }} />
-          <Tabs.Screen name="recuperar" options={{ href: null, title: "Recuperar" }} />
-          <Tabs.Screen name="resetear" options={{ href: null, title: "Resetear" }} />
+          <Tabs.Screen name="ficha/[id]" options={oculta("Ficha")} />
+          <Tabs.Screen name="juegos/index" options={oculta("Juegos")} />
+          <Tabs.Screen name="juegos/flashcards" options={oculta("Flashcards")} />
+          <Tabs.Screen name="juegos/relacionar" options={oculta("Relaciona")} />
+          <Tabs.Screen name="juegos/completar" options={oculta("Completar")} />
+          <Tabs.Screen name="juegos/ordena" options={oculta("Ordena")} />
+          <Tabs.Screen name="juegos/escucha" options={oculta("Escucha")} />
+          <Tabs.Screen name="cursos/index" options={oculta("Cursos")} />
+          <Tabs.Screen name="cursos/[id]" options={oculta("Curso")} />
+          <Tabs.Screen name="cursos/leccion/[id]" options={oculta("Lección")} />
+          <Tabs.Screen name="registro" options={oculta("Registro")} />
+          <Tabs.Screen name="recuperar" options={oculta("Recuperar")} />
+          <Tabs.Screen name="resetear" options={oculta("Resetear")} />
         </Tabs>
       </DbProvider>
     </AuthProvider>

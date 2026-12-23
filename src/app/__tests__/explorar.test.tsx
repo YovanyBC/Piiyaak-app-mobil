@@ -9,6 +9,20 @@ jest.mock("lucide-react-native", () => mockLucide);
 // El kit de motion usa reanimated: en Node no hay worklets nativos.
 jest.mock("react-native-reanimated", () => mockReanimated);
 
+// El audio de la lista no debe cargar el reproductor nativo en Node.
+jest.mock("../../audio-player", () => ({
+  createAudioPlayer: () => ({
+    load: async () => undefined,
+    play: async () => undefined,
+    pause: async () => undefined,
+    seekTo: async () => undefined,
+    unload: async () => undefined,
+  }),
+}));
+jest.mock("../../audio", () => ({
+  resolveAudioUri: async (w: { audioUrl: string }) => w.audioUrl,
+}));
+
 jest.mock("../../db-context", () =>
   require("../../test/doubles/db-context").dbContextDouble
 );

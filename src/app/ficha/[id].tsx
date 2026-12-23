@@ -12,6 +12,7 @@ import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
 import { useMiTerritorio } from "../../mi-territorio";
+import { parseEjemplos } from "../../ejemplos";
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -284,10 +285,20 @@ export default function Ficha() {
             ))}
           </View>
         ) : null}
-        {word.examples ? (
-          <ThemedText variant="body" style={styles.examples}>
-            Ejemplos: {word.examples}
-          </ThemedText>
+        {parseEjemplos(word.examples).length > 0 ? (
+          <Card>
+            <ThemedText variant="bodyMedium">Ejemplos</ThemedText>
+            {parseEjemplos(word.examples).map((e, i) => (
+              <View key={i} style={styles.ejemplo}>
+                {e.nasaYuwe ? <ThemedText variant="bodyMedium">{e.nasaYuwe}</ThemedText> : null}
+                {e.spanish ? (
+                  <ThemedText variant="body" style={styles.muted}>
+                    {e.spanish}
+                  </ThemedText>
+                ) : null}
+              </View>
+            ))}
+          </Card>
         ) : null}
         <Button
           title={isFav ? "En favoritas" : "Guardar en favoritas"}
@@ -334,6 +345,7 @@ const styles = StyleSheet.create({
   fullWidth: {
     width: "100%",
   },
+  ejemplo: { gap: 2, marginTop: spacing.sm },
   examples: {
     fontStyle: "italic",
   },

@@ -8,9 +8,11 @@
  * refleja la categoría activa.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, RefreshControl, ScrollView, View, StyleSheet } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { BookOpen, Volume2 } from "lucide-react-native";
+import { BookOpen, Volume2, Pause } from "lucide-react-native";
+import { createAudioPlayer, type AudioPlayer } from "../audio-player";
+import { resolveAudioUri } from "../audio";
 import { useDb } from "../db-context";
 import { EmptyState } from "../components/empty-state";
 import { theme, fonts, spacing, radiusScale, type } from "../theme";
@@ -38,6 +40,28 @@ export default function Explorar() {
   const [total, setTotal] = useState(0);
   const [category, setCategory] = useState<string | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
+  // Audio directo desde la lista (sin abrir la ficha): una palabra a la vez.
+  const playerRef = useRef<AudioPlayer | null>(null);
+  const [sonando, setSonando] = useState<string | null>(null);
+  useEffect(() => () => void playerRef.current?.unload().catch(() => {}), []);
+  const reproducir = async (w: WordRow) => {
+    if (!w.audioUrl) return;
+    if (!playerRef.current) playerRef.current = createAudioPlayer();
+    const p = playerRef.current;
+    await p.unload().catch(() => {});
+    if (sonando === w.id) {
+      setSonando(null);
+      return;
+    }
+    try {
+      setSonando(w.id);
+      const uri = await resolveAudioUri({ id: w.id, audioUrl: w.audioUrl });
+      await p.load(uri, () => setSonando((s) => (s === w.id ? null : s)));
+      await p.play();
+    } catch {
+      setSonando(null); // sin conexión y sin audio guardado
+    }
+  };
   // Nonce de refresco manual: fuerza el re-fetch aun cuando page ya es 0.
   const [refreshNonce, setRefreshNonce] = useState(0);
   // Cerrojo de consulta en vuelo: bloquea dobles disparos de onEndReached.
@@ -213,7 +237,23 @@ export default function Explorar() {
                     ) : null}
                     {item.category ? <Chip label={item.category} tone="accent" /> : null}
                   </View>
-                  <BookOpen size={16} color={theme.primary} />
+                  {item.audioUrl ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`${sonando === item.id ? "Detener" : "Escuchar"} ${item.nasaYuwe}`}
+                      hitSlop={10}
+                      onPress={() => void reproducir(item)}
+                      style={styles.audioBtn}
+                    >
+                      {sonando === item.id ? (
+                        <Pause size={20} color={theme.primary} />
+                      ) : (
+                        <Volume2 size={20} color={theme.primary} />
+                      )}
+                    </Pressable>
+                  ) : (
+                    <BookOpen size={16} color={theme.primary} />
+                  )}
                 </View>
               </Card>
             </>
@@ -232,6 +272,7 @@ export default function Explorar() {
 }
 
 const styles = StyleSheet.create({
+  audioBtn: { padding: spacing.xs, borderRadius: 999 },
   header: {
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
