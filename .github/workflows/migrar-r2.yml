@@ -86,3 +86,32 @@ jobs:
           n=$(aws s3 ls "s3://$NEW_BUCKET" --recursive --endpoint-url "https://$NEW_ACCOUNT.r2.cloudflarestorage.com" | wc -l)
           echo "Objetos en medios-piiyaak: $n (locales: $(find m -type f | wc -l))"
           echo "### Copia terminada: $n objetos en medios-piiyaak" >> "$GITHUB_STEP_SUMMARY"
+  corregir-json:
+    needs: copiar
+    runs-on: ubuntu-latest
+    env:
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      AWS_ACCESS_KEY_ID: ${{ secrets.NEW_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.NEW_R2_SECRET_ACCESS_KEY }}
+      EP: https://4b1de2c8acf361f2dbfcc5d208174c78.r2.cloudflarestorage.com
+      B: medios-piiyaak
+      OLD: https://pub-cc9e53869548453a91a0d518d085a6c4.r2.dev
+      NEW: https://pub-12da973ac20c4fcca6dab79a39151c9b.r2.dev
+    steps:
+      - name: Cambiar direcciones dentro de los .json (APK y semillas)
+        run: |
+          set -euo pipefail
+          mkdir j && cd j
+          aws s3 ls "s3://$B" --recursive --endpoint-url "$EP" | awk '{print $4}' | grep '\.json$' > lista || true
+          n=0
+          while read -r k; do
+            aws s3 cp "s3://$B/$k" f.json --endpoint-url "$EP" --only-show-errors
+            if grep -q "$OLD" f.json; then
+              sed -i "s#$OLD#$NEW#g" f.json
+              aws s3 cp f.json "s3://$B/$k" --content-type application/json --cache-control "no-cache" --endpoint-url "$EP" --only-show-errors
+              echo "corregido: $k"; n=$((n+1))
+            fi
+          done < lista
+          echo "### JSON corregidos: $n de $(wc -l < lista)" >> "$GITHUB_STEP_SUMMARY"
