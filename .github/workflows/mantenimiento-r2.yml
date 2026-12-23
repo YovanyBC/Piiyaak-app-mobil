@@ -1,0 +1,64 @@
+# Mantenimiento único del almacenamiento:
+# 1) borra las APK anteriores a la 100 (quedan 100, 101 y 102 + punteros json);
+# 2) crea copias WebP de las imágenes JPG/PNG de más de 300 KB (no borra las
+#    originales: la web sigue funcionando y luego se cambian las direcciones).
+name: Mantenimiento R2
+on:
+  push:
+    branches: [medir-r2]
+permissions:
+  contents: read
+jobs:
+  mantener:
+    runs-on: ubuntu-latest
+    env:
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      EP: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      B: ${{ secrets.R2_BUCKET }}
+      BASE: ${{ secrets.R2_PUBLIC_BASE_URL }}
+    steps:
+      - name: Borrar APK antiguas
+        run: |
+          set -euo pipefail
+          aws s3 ls "s3://$B/apk/" --recursive --endpoint-url "$EP" | awk '{print $4}' > apks.txt
+          echo "### APK" >> "$GITHUB_STEP_SUMMARY"
+          while read -r k; do
+            n=$(echo "$k" | sed -nE 's#^apk/([0-9]+)/.*#\1#p')
+            if [ -n "$n" ] && [ "$n" -lt 100 ]; then
+              aws s3 rm "s3://$B/$k" --endpoint-url "$EP" --only-show-errors
+              echo "- borrada: $k" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- se queda: $k" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done < apks.txt
+      - name: Copias WebP de imágenes pesadas
+        run: |
+          set -euo pipefail
+          pip install --quiet pillow
+          mkdir -p img
+          aws s3 ls "s3://$B/images/" --recursive --endpoint-url "$EP" | awk '$3>300000 {print $4}' | grep -Ei '\.(jpe?g|png)$' > pesadas.txt || true
+          echo "### Imágenes" >> "$GITHUB_STEP_SUMMARY"
+          echo "| original | KB antes | KB después | nueva |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          while read -r k; do
+            f="img/$(basename "$k")"
+            aws s3 cp "s3://$B/$k" "$f" --endpoint-url "$EP" --only-show-errors
+            nk="${k%.*}.webp"; nf="${f%.*}.webp"
+            python3 - "$f" "$nf" <<'PY'
+          import sys
+          from PIL import Image, ImageOps
+          src,dst=sys.argv[1],sys.argv[2]
+          im=Image.open(src); im=ImageOps.exif_transpose(im)
+          m=max(im.size)
+          if m>1600: im.thumbnail((1600,1600), Image.LANCZOS)
+          if im.mode not in ("RGB","RGBA"): im=im.convert("RGBA" if "A" in im.mode or "transparency" in im.info else "RGB")
+          im.save(dst,"WEBP",quality=85,method=6)
+          PY
+            aws s3 cp "$nf" "s3://$B/$nk" --content-type image/webp --cache-control "public, max-age=31536000, immutable" --endpoint-url "$EP" --only-show-errors
+            a=$(( $(stat -c%s "$f")/1000 )); d=$(( $(stat -c%s "$nf")/1000 ))
+            echo "| $BASE/$k | $a | $d | $BASE/$nk |" >> "$GITHUB_STEP_SUMMARY"
+          done < pesadas.txt
