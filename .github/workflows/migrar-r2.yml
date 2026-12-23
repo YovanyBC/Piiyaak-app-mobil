@@ -10,7 +10,37 @@ on:
 permissions:
   contents: read
 jobs:
+  revisar-secretos:
+    runs-on: ubuntu-latest
+    env:
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - name: Revisar forma de los secretos (sin mostrarlos) y probar acceso
+        env:
+          ACC: ${{ secrets.R2_ACCOUNT_ID }}
+          BUK: ${{ secrets.R2_BUCKET }}
+          BASE: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          KID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          SEC: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          NKID: ${{ secrets.NEW_R2_ACCESS_KEY_ID }}
+          NSEC: ${{ secrets.NEW_R2_SECRET_ACCESS_KEY }}
+        run: |
+          forma() { local v="$1"; if [[ "$v" =~ ^[0-9a-f]{32}$ ]]; then echo "32 (forma de ID)"; elif [[ "$v" =~ ^[0-9a-f]{64}$ ]]; then echo "64 (forma de secreto)"; else echo "${#v} caracteres, forma rara"; fi; }
+          {
+          echo "### Secretos R2"
+          echo "- R2_ACCOUNT_ID es la cuenta de PIIYAAK: $([ "$ACC" = 4b1de2c8acf361f2dbfcc5d208174c78 ] && echo sí || echo NO)"
+          echo "- R2_BUCKET es medios-piiyaak: $([ "$BUK" = medios-piiyaak ] && echo sí || echo NO)"
+          echo "- R2_PUBLIC_BASE_URL es pub-12da…: $([ "${BASE%/}" = https://pub-12da973ac20c4fcca6dab79a39151c9b.r2.dev ] && echo sí || echo NO)"
+          echo "- R2_ACCESS_KEY_ID: $(forma "$KID")"
+          echo "- R2_SECRET_ACCESS_KEY: $(forma "$SEC")"
+          echo "- NEW_R2_ACCESS_KEY_ID: $(forma "$NKID")"
+          echo "- NEW_R2_SECRET_ACCESS_KEY: $(forma "$NSEC")"
+          if AWS_ACCESS_KEY_ID="$KID" AWS_SECRET_ACCESS_KEY="$SEC" aws s3 ls "s3://$BUK" --endpoint-url "https://$ACC.r2.cloudflarestorage.com" >/dev/null 2>&1; then echo "- Acceso con R2_*: OK"; else echo "- Acceso con R2_*: FALLA"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
   copiar:
+    needs: revisar-secretos
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
