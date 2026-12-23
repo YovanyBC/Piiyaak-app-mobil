@@ -289,7 +289,7 @@ function toIso(mysqlDt: string | null): string {
 
 const R2_BASE =
   process.env.R2_PUBLIC_BASE_URL?.replace(/\/+$/, "") ||
-  "https://pub-cc9e53869548453a91a0d518d085a6c4.r2.dev";
+  "https://pub-12da973ac20c4fcca6dab79a39151c9b.r2.dev";
 
 function mimeFor(url: string): string {
   const ext = extname(url.split("?")[0]).toLowerCase();
