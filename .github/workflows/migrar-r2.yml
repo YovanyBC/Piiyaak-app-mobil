@@ -1,0 +1,58 @@
+# Copia única de todos los archivos (audios, imágenes, APK, semillas) desde el
+# almacenamiento R2 anterior (secretos R2_*) al nuevo de PIIYAAK
+# (cuenta 4b1de2c8…, bucket medios-piiyaak; secretos NEW_R2_*).
+# Solo lee del anterior; no borra nada en ningún lado. Corre al empujar esta rama.
+name: Migrar archivos a R2 de PIIYAAK
+on:
+  push:
+    branches: [migrar-r2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      AWS_DEFAULT_REGION: auto
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      NEW_ACCOUNT: 4b1de2c8acf361f2dbfcc5d208174c78
+      NEW_BUCKET: medios-piiyaak
+    steps:
+      - name: Verificar secretos
+        env:
+          A: ${{ secrets.R2_ACCOUNT_ID }}
+          B: ${{ secrets.R2_ACCESS_KEY_ID }}
+          C: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          D: ${{ secrets.R2_BUCKET }}
+          E: ${{ secrets.NEW_R2_ACCESS_KEY_ID }}
+          F: ${{ secrets.NEW_R2_SECRET_ACCESS_KEY }}
+        run: |
+          m=0
+          for v in A:R2_ACCOUNT_ID B:R2_ACCESS_KEY_ID C:R2_SECRET_ACCESS_KEY D:R2_BUCKET E:NEW_R2_ACCESS_KEY_ID F:NEW_R2_SECRET_ACCESS_KEY; do
+            k=${v%%:*}; n=${v#*:}; if [ -z "${!k:-}" ]; then echo "::error::falta el secreto $n"; m=1; fi
+          done
+          exit $m
+      - name: Descargar del almacenamiento anterior
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          OLD_ACCOUNT: ${{ secrets.R2_ACCOUNT_ID }}
+          OLD_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          mkdir -p m
+          aws s3 sync "s3://$OLD_BUCKET" m --endpoint-url "https://$OLD_ACCOUNT.r2.cloudflarestorage.com" --only-show-errors
+          echo "Archivos descargados: $(find m -type f | wc -l)  Tamaño: $(du -sh m | cut -f1)"
+          find m -type f | sed 's|^m/||' | cut -d/ -f1 | sort | uniq -c
+      - name: Subir al almacenamiento de PIIYAAK
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.NEW_R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.NEW_R2_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          aws s3 sync m "s3://$NEW_BUCKET" --endpoint-url "https://$NEW_ACCOUNT.r2.cloudflarestorage.com" --only-show-errors
+          n=$(aws s3 ls "s3://$NEW_BUCKET" --recursive --endpoint-url "https://$NEW_ACCOUNT.r2.cloudflarestorage.com" | wc -l)
+          echo "Objetos en medios-piiyaak: $n (locales: $(find m -type f | wc -l))"
+          echo "### Copia terminada: $n objetos en medios-piiyaak" >> "$GITHUB_STEP_SUMMARY"
