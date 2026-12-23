@@ -289,7 +289,7 @@ export default function Ficha() {
           <Card>
             <ThemedText variant="bodyMedium">Ejemplos</ThemedText>
             {parseEjemplos(word.examples).map((e, i) => (
-              <View key={i} style={styles.examples}>
+              <View key={i} style={styles.ejemplo}>
                 {e.nasaYuwe ? <ThemedText variant="bodyMedium">{e.nasaYuwe}</ThemedText> : null}
                 {e.spanish ? (
                   <ThemedText variant="body" style={styles.muted}>
@@ -345,6 +345,7 @@ const styles = StyleSheet.create({
   fullWidth: {
     width: "100%",
   },
+  ejemplo: { gap: 2, marginTop: spacing.sm },
   examples: {
     fontStyle: "italic",
   },
