@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
-import { ArrowRight, Headphones, Link2, ListChecks, PencilLine, Puzzle } from "lucide-react-native";
+import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { MIN_AUDIO_WORDS } from "../../lib/game-constants";
@@ -20,6 +20,8 @@ const GAMES = [
   { id: "relacionar", title: "Relaciona", desc: "Une cada palabra en español con su pareja en Nasa Yuwe", icon: Link2 },
   { id: "completar", title: "Completar", desc: "Completa la traducción", icon: PencilLine },
   { id: "ordena", title: "Ordena", desc: "Ordena las fichas de la palabra", icon: Puzzle },
+  { id: "memoria", title: "Memoria", desc: "Voltea cartas y encuentra cada palabra con su traducción", icon: Brain },
+  { id: "imagenes", title: "Imágenes y sonidos", desc: "Mira la imagen y elige cómo se dice en Nasa Yuwe", icon: Images },
   {
     id: "escucha",
     title: "Escucha",
