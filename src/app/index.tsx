@@ -24,7 +24,7 @@ import {
   View,
   StyleSheet,
 } from "react-native";
-import { BookOpen, Gamepad2, GraduationCap } from "lucide-react-native";
+import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { theme, fonts, type, spacing } from "../theme";
 import { Screen, ThemedText, Card } from "../components/ui";
@@ -43,6 +43,9 @@ const MODULES = [
   { title: "Diccionario", icon: BookOpen, href: "/explorar" },
   { title: "Juegos", icon: Gamepad2, href: "/juegos" },
   { title: "Cursos", icon: GraduationCap, href: "/cursos" },
+  { title: "Sonidos", icon: AudioLines, href: "/sonidos" },
+  { title: "Relatos", icon: BookOpenText, href: "/relatos" },
+  { title: "Se escriben igual", icon: Equal, href: "/homofonos" },
 ] as const;
 
 /** Fondo fotográfico del home: tarjeta compuesta (blur-fill + nítida). */
@@ -259,9 +262,10 @@ const styles = StyleSheet.create({
   },
   hidden: { display: "none" },
   wodLabel: { textTransform: "uppercase" },
-  tiles: { flexDirection: "row", gap: spacing.sm },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {
-    flex: 1,
+    flexBasis: "30%",
+    flexGrow: 1,
     alignItems: "center",
     gap: spacing.xs,
     paddingVertical: spacing.md,
