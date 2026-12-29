@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
-import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle } from "lucide-react-native";
+import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { MIN_AUDIO_WORDS } from "../../lib/game-constants";
@@ -16,6 +16,7 @@ import { Screen, ThemedText, Card, Chip } from "../../components/ui";
 
 /** Juegos del diccionario: ícono lucide + ruta bajo /juegos/[id]. */
 const GAMES = [
+  { id: "familia", title: "La familia", desc: "¿Cómo llamas a tu hermano, a tu tía o a tu abuela? Tres juegos de parentesco", icon: Users },
   { id: "flashcards", title: "Flashcards", desc: "Opción múltiple ES ↔ Nasa Yuwe", icon: ListChecks },
   { id: "relacionar", title: "Relaciona", desc: "Une cada palabra en español con su pareja en Nasa Yuwe", icon: Link2 },
   { id: "completar", title: "Completar", desc: "Completa la traducción", icon: PencilLine },
