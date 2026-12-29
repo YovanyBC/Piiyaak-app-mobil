@@ -83,7 +83,7 @@ function useSonar() {
   return async (palabra: string) => {
     try {
       const w = (await store?.search(palabra, 10))?.find((x) => x.nasaYuwe === palabra && x.audioUrl);
-      if (w) await tocar(await resolveAudioUri(w));
+      if (w?.audioUrl) await tocar(await resolveAudioUri({ id: w.id, audioUrl: w.audioUrl }));
     } catch {
       // sin audio
     }
