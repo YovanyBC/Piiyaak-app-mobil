@@ -25,6 +25,14 @@ import { useDb } from "../db-context";
 import { API_BASE_URL } from "../api";
 import { urlColaborar } from "../ficha-publica";
 import { obtenerTerritorios, useMiTerritorio, type TerritorioApp } from "../mi-territorio";
+import { usePreferenciaCaja } from "../preferencias";
+import type { Caja } from "../contenido-remoto";
+
+const CAJAS: { id: Caja; label: string }[] = [
+  { id: "primera", label: "Aa" },
+  { id: "mayusculas", label: "AA" },
+  { id: "minusculas", label: "aa" },
+];
 import { SOFT_LOGIN_PROMPT_AT } from "../db/outbox";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale, fonts } from "../theme";
@@ -71,6 +79,8 @@ export default function Ajustes() {
   } = useDb();
   const router = useRouter();
   const [miTerritorio, setMiTerritorio] = useMiTerritorio(store);
+  const [cajaPalabras, setCajaPalabras] = usePreferenciaCaja(store, "palabras");
+  const [cajaSonidos, setCajaSonidos] = usePreferenciaCaja(store, "sonidos");
   const [territorios, setTerritorios] = useState<TerritorioApp[]>([]);
   useEffect(() => {
     let vivo = true;
@@ -339,12 +349,36 @@ export default function Ajustes() {
             <ThemedText variant="body">Conéctate a internet para cargar la lista de territorios.</ThemedText>
           ) : (
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              <Chip label="Todos" selected={!miTerritorio} onPress={() => setMiTerritorio(null)} />
+              {/* Sin elegir = Kwẽe Zi'j (la forma principal), como en la web. */}
               {territorios.map((t) => (
-                <Chip key={t.id} label={t.corto} selected={miTerritorio === t.id} onPress={() => setMiTerritorio(t.id)} />
+                <Chip
+                  key={t.id}
+                  label={t.corto}
+                  selected={(miTerritorio ?? "wila") === t.id}
+                  onPress={() => setMiTerritorio(t.id === "wila" ? null : t.id)}
+                />
               ))}
             </View>
           )}
+        </Card>
+
+        {/* Preferencias: mayúsculas de las palabras y de las letras de Sonidos. */}
+        <Card style={styles.card}>
+          <ThemedText variant="heading" style={styles.sectionTitle}>
+            Preferencias
+          </ThemedText>
+          <ThemedText variant="body">Palabras en fichas y listas (Aa las deja como están escritas):</ThemedText>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {CAJAS.map((c) => (
+              <Chip key={c.id} label={c.label} selected={cajaPalabras === c.id} onPress={() => setCajaPalabras(c.id)} />
+            ))}
+          </View>
+          <ThemedText variant="body">Letras en Sonidos:</ThemedText>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {CAJAS.map((c) => (
+              <Chip key={c.id} label={c.label} selected={cajaSonidos === c.id} onPress={() => setCajaSonidos(c.id)} />
+            ))}
+          </View>
         </Card>
 
         {/* Apoya PIIYAAK: la invitación a colaborar vive aquí, no en las fichas. */}

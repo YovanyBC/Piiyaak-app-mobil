@@ -12,6 +12,7 @@ import { EmptyState } from "../../components/empty-state";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { theme, fonts, spacing, radiusScale, type, minHit } from "../../theme";
 import type { CourseRow } from "../../db/course-types";
+import { ConvocatoriaUdea } from "../../components/convocatoria-udea";
 
 /**
  * Portada con resolución contra el media-cache (B3-03): contenido si está
@@ -373,6 +374,9 @@ export default function Cursos() {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View>
+            <View style={{ marginBottom: spacing.md }}>
+              <ConvocatoriaUdea />
+            </View>
             {/* Hero editorial: título serif + descripción + CTA + aviso anónimo. */}
             <View style={styles.hero}>
               <View style={styles.heroTitleRow}>
