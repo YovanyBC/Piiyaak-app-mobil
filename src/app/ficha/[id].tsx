@@ -12,7 +12,8 @@ import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
 import { useMiTerritorio } from "../../mi-territorio";
-import { parseEjemplos } from "../../ejemplos";
+import { EjemplosFicha, FormasFicha } from "../../components/ficha-extras";
+import { usePreferenciaCaja, verForma } from "../../preferencias";
 
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,6 +28,8 @@ export default function Ficha() {
   const loadedRef = useRef(false);
   const otroRef = useRef<AudioPlayer | null>(null);
   const [miTerritorio] = useMiTerritorio(store);
+  const [caja] = usePreferenciaCaja(store, "palabras");
+  const ver = (t: string) => verForma(t, caja);
 
   // Forma y audio según «Mi territorio»: si el territorio tiene su forma, se
   // muestra esa y suena su grabación (o ninguna, nunca la de otra forma).
@@ -132,6 +135,11 @@ export default function Ficha() {
   const totalOtros = igualEn.length + grupos.otras.reduce((n, g) => n + g.territorios.length, 0);
   const abrir = (url: string) => void Linking.openURL(url).catch(() => {});
   const territorioMostrado = terrEsc ?? principalTerr;
+  // Sin forma en el territorio escogido (o en Kwẽe Zi'j si no escogió): se
+  // muestra la principal y se dice de qué territorio es (como en la web).
+  const terrVisto = miTerritorio ?? "wila";
+  const sinForma = !!ficha && !terrEsc && !!principalTerr && principalTerr.territorioId !== terrVisto && !ficha.escrituras.some((e) => e.territorioId === terrVisto);
+  const selloVisto = territorioMostrado?.sello ?? ficha?.sello ?? null;
 
   // Audio de una forma de otro territorio (lista «En otros territorios»).
   const reproducirOtro = async (url: string) => {
@@ -196,13 +204,18 @@ export default function Ficha() {
               accessibilityLanguage="pbb"
               accessibilityRole="header"
             >
-              {tituloNasa}
+              {tituloNasa ? ver(tituloNasa) : tituloNasa}
             </ThemedText>
             <ThemedText variant="body" style={styles.subtitle}>
               {word.spanish}
             </ThemedText>
             {ficha && ficha.glosas.length > 0 ? (
               <ThemedText variant="body" style={styles.small}>También: {ficha.glosas.join(", ")}</ThemedText>
+            ) : null}
+            {sinForma ? (
+              <ThemedText variant="body" style={styles.aviso}>
+                Aún no está la escritura de tu territorio; se muestra la de {principalTerr?.territorioCorto ?? principalTerr?.territorio ?? "otro territorio"}.
+              </ThemedText>
             ) : null}
             {territorioMostrado?.territorio ? (
               <ThemedText variant="body" style={styles.small} onPress={() => abrir(urlTerritorio(territorioMostrado.territorioId))}>
@@ -227,11 +240,11 @@ export default function Ficha() {
         ) : null}
         <View style={styles.chips}>
           {ficha?.categoria || word.category ? <Chip label={ficha?.categoria ?? word.category ?? ""} tone="accent" /> : null}
-          {ficha ? (
+          {selloVisto ? (
             <Chip
-              label={ficha.sello.texto}
-              tone={ficha.sello.tipo === "VALIDADO" ? "success" : "neutral"}
-              onPress={ficha.sello.tipo === "VALIDADO" ? undefined : () => abrir(urlFuentes(ficha.sello.codigo))}
+              label={selloVisto.texto}
+              tone={selloVisto.tipo === "VALIDADO" ? "success" : "neutral"}
+              onPress={selloVisto.tipo === "VALIDADO" ? undefined : () => abrir(urlFuentes(selloVisto.codigo))}
             />
           ) : null}
         </View>
@@ -285,21 +298,8 @@ export default function Ficha() {
             ))}
           </View>
         ) : null}
-        {parseEjemplos(word.examples).length > 0 ? (
-          <Card>
-            <ThemedText variant="bodyMedium">Ejemplos</ThemedText>
-            {parseEjemplos(word.examples).map((e, i) => (
-              <View key={i} style={styles.ejemplo}>
-                {e.nasaYuwe ? <ThemedText variant="bodyMedium">{e.nasaYuwe}</ThemedText> : null}
-                {e.spanish ? (
-                  <ThemedText variant="body" style={styles.muted}>
-                    {e.spanish}
-                  </ThemedText>
-                ) : null}
-              </View>
-            ))}
-          </Card>
-        ) : null}
+        <FormasFicha kv={store} fichaId={word.id} verForma={ver} />
+        <EjemplosFicha kv={store} fichaId={word.id} examples={word.examples} verForma={ver} />
         <Button
           title={isFav ? "En favoritas" : "Guardar en favoritas"}
           onPress={() => toggleFavorite(word)}
@@ -350,6 +350,7 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
   },
   small: { color: theme.muted, fontSize: 14 },
+  aviso: { color: theme.terracota, fontSize: 14 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   bold: { fontWeight: "600" },
   territorios: { gap: spacing.xs, marginTop: spacing.xs },

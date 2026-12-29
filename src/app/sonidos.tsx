@@ -11,6 +11,7 @@ import { theme, fonts, spacing, radiusScale, minHit } from "../theme";
 import { Screen, ThemedText, Chip } from "../components/ui";
 import { cambiarCaja, cargarConCache, esSonidosData, type Caja, type SonidoApp, type SonidosData } from "../contenido-remoto";
 import { useReproductor } from "../components/use-reproductor";
+import { usePreferenciaCaja } from "../preferencias";
 
 const CAJAS: { id: Caja; label: string }[] = [
   { id: "minusculas", label: "aa" },
@@ -22,7 +23,7 @@ export default function Sonidos() {
   const { store } = useDb();
   const [data, setData] = useState<SonidosData | null>(null);
   const [estado, setEstado] = useState<"cargando" | "listo" | "sin-datos">("cargando");
-  const [caja, setCaja] = useState<Caja>("minusculas");
+  const [caja, setCaja] = usePreferenciaCaja(store, "sonidos");
   const { tocar, sonando } = useReproductor();
 
   useEffect(() => {

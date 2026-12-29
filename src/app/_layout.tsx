@@ -104,6 +104,9 @@ export default function RootLayout() {
           <Tabs.Screen name="juegos/imagenes" options={oculta("Imágenes y sonidos")} />
           <Tabs.Screen name="sonidos" options={oculta("Sonidos")} />
           <Tabs.Screen name="homofonos" options={oculta("Se escriben igual")} />
+          <Tabs.Screen name="familia" options={oculta("La familia")} />
+          <Tabs.Screen name="piezas" options={oculta("Sufijos y prefijos")} />
+          <Tabs.Screen name="formar" options={oculta("Formar palabras")} />
           <Tabs.Screen name="relatos/index" options={oculta("Relatos")} />
           <Tabs.Screen name="relatos/[id]" options={oculta("Relato")} />
           <Tabs.Screen name="cursos/index" options={oculta("Cursos")} />

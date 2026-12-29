@@ -24,7 +24,7 @@ import {
   View,
   StyleSheet,
 } from "react-native";
-import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap } from "lucide-react-native";
+import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap, Puzzle, Shapes, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { theme, fonts, type, spacing } from "../theme";
 import { Screen, ThemedText, Card } from "../components/ui";
@@ -37,6 +37,7 @@ import { SearchField } from "../components/search-field";
 import type { WordRow } from "../db/types";
 import { loadSuggestedWords } from "../db/suggested-words";
 import { SuggestedWordsCarousel } from "../components/suggested-words-carousel";
+import { ConvocatoriaUdea } from "../components/convocatoria-udea";
 
 /** Módulos del home: ícono lucide + ruta del Tab correspondiente. */
 const MODULES = [
@@ -46,6 +47,9 @@ const MODULES = [
   { title: "Sonidos", icon: AudioLines, href: "/sonidos" },
   { title: "Relatos", icon: BookOpenText, href: "/relatos" },
   { title: "Se escriben igual", icon: Equal, href: "/homofonos" },
+  { title: "La familia", icon: Users, href: "/familia" },
+  { title: "Formar palabras", icon: Puzzle, href: "/formar" },
+  { title: "Sufijos y prefijos", icon: Shapes, href: "/piezas" },
 ] as const;
 
 /** Fondo fotográfico del home: tarjeta compuesta (blur-fill + nítida). */
@@ -197,6 +201,9 @@ export default function Inicio() {
                 </Card>
               ))}
             </View>
+          </Reveal>
+          <Reveal delay={120}>
+            <ConvocatoriaUdea />
           </Reveal>
         </View>
         <FlatList
