@@ -11,19 +11,34 @@ import { Card, ThemedText } from "./ui";
 import type { KV } from "../contenido-remoto";
 import { ejemplosDeFicha, formasDeFicha, type EjemploWeb, type FormaWeb } from "../contenido-web";
 import { parseEjemplos } from "../ejemplos";
+import { explicarPieza } from "../ejemplos-piezas";
 
 type Antiguo = { nasaYuwe: string; spanish: string };
 
-export function EjemplosFicha({ kv, fichaId, examples, verForma }: { kv: KV | null; fichaId: string; examples: unknown; verForma: (t: string) => string }) {
+export function EjemplosFicha({
+  kv,
+  fichaId,
+  examples,
+  verForma,
+  territorio,
+}: {
+  kv: KV | null;
+  fichaId: string;
+  examples: unknown;
+  verForma: (t: string) => string;
+  territorio?: string | null;
+}) {
   const [nuevos, setNuevos] = useState<EjemploWeb[]>([]);
   const [todos, setTodos] = useState(false);
+  // Palabra tocada: «ejemplo:orden».
+  const [abierta, setAbierta] = useState<string | null>(null);
   useEffect(() => {
     let vivo = true;
-    if (kv) void ejemplosDeFicha(kv, fichaId).then((e) => vivo && setNuevos(e)).catch(() => undefined);
+    if (kv) void ejemplosDeFicha(kv, fichaId, territorio).then((e) => vivo && setNuevos(e)).catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [kv, fichaId]);
+  }, [kv, fichaId, territorio]);
   const antiguos = (parseEjemplos(examples as string | null) as Antiguo[]).filter((e) => e.nasaYuwe || e.spanish);
   const total = nuevos.length + antiguos.length;
   if (total === 0) return null;
@@ -32,28 +47,73 @@ export function EjemplosFicha({ kv, fichaId, examples, verForma }: { kv: KV | nu
   return (
     <Card>
       <ThemedText variant="bodyMedium">Ejemplos de uso</ThemedText>
-      {n.map((e) => (
-        <View key={e.id} style={styles.ejemplo}>
-          <ThemedText variant="bodyMedium" accessibilityLanguage="pbb">
-            {e.piezas.map((p, i) => (
-              <ThemedText
-                key={i}
-                variant="bodyMedium"
-                style={p.fichaId === fichaId ? styles.resaltada : p.fichaId ? styles.enlace : undefined}
-                onPress={p.fichaId && p.fichaId !== fichaId ? () => router.push({ pathname: "/ficha/[id]", params: { id: p.fichaId as string } }) : undefined}
-              >
-                {(i > 0 ? " " : "") + p.texto}
+      {n.map((e) => {
+        const tocada = abierta?.startsWith(`${e.id}:`) ? e.piezas[Number(abierta.split(":")[1])] : undefined;
+        return (
+          <View key={e.id} style={styles.ejemplo}>
+            {e.adaptado ? (
+              <>
+                <ThemedText variant="bodyMedium" accessibilityLanguage="pbb">
+                  {e.adaptado.lenta}
+                </ThemedText>
+                <ThemedText variant="body" style={styles.pie}>
+                  Adaptado automáticamente para {e.adaptado.territorio} desde {e.territorio ?? "Kwẽe Zi'j"}, por confirmar. Original:
+                </ThemedText>
+              </>
+            ) : null}
+            <View style={styles.palabras}>
+              {e.piezas.map((p, i) => {
+                const propia = p.fichaId === fichaId;
+                const tocable = !!p.fichaId || !!p.segmentos?.length;
+                return (
+                  <Pressable
+                    key={i}
+                    disabled={!tocable}
+                    onPress={() => setAbierta(abierta === `${e.id}:${i}` ? null : `${e.id}:${i}`)}
+                    accessibilityRole={tocable ? "button" : undefined}
+                    accessibilityHint={tocable ? "Muestra de qué está hecha la palabra" : undefined}
+                    hitSlop={4}
+                  >
+                    <ThemedText
+                      variant="bodyMedium"
+                      accessibilityLanguage="pbb"
+                      style={propia ? styles.resaltada : tocable ? styles.enlace : undefined}
+                    >
+                      {p.texto}
+                    </ThemedText>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {tocada ? (
+              <View style={styles.detalle}>
+                <ThemedText variant="body" accessibilityLanguage="pbb">
+                  {explicarPieza(tocada) ?? tocada.texto}
+                </ThemedText>
+                {tocada.fichaId && tocada.fichaId !== fichaId ? (
+                  <ThemedText
+                    variant="body"
+                    style={styles.mas}
+                    onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: tocada.fichaId as string } })}
+                  >
+                    Ver la ficha →
+                  </ThemedText>
+                ) : null}
+              </View>
+            ) : null}
+            {e.rapida && e.rapida !== e.lenta ? (
+              <ThemedText variant="body" style={styles.muted}>
+                Palabra por palabra: {e.lenta}
               </ThemedText>
-            ))}
-          </ThemedText>
-          {e.rapida ? <ThemedText variant="body" style={styles.muted}>Hablado: {e.rapida}</ThemedText> : null}
-          <ThemedText variant="body">{e.es}</ThemedText>
-          <ThemedText variant="body" style={styles.pie}>
-            {e.etiqueta}
-            {e.territorio ? ` · ${e.territorio}` : ""}
-          </ThemedText>
-        </View>
-      ))}
+            ) : null}
+            <ThemedText variant="body">{e.es}</ThemedText>
+            <ThemedText variant="body" style={styles.pie}>
+              {e.etiqueta}
+              {e.territorio ? ` · ${e.territorio}` : ""}
+            </ThemedText>
+          </View>
+        );
+      })}
       {a.map((e, i) => (
         <View key={`a${i}`} style={styles.ejemplo}>
           {e.nasaYuwe ? <ThemedText variant="bodyMedium">{verForma(e.nasaYuwe)}</ThemedText> : null}
@@ -119,4 +179,6 @@ const styles = StyleSheet.create({
   resaltada: { fontWeight: "700", textDecorationLine: "underline", textDecorationColor: theme.terracota },
   resaltadaSinLinea: { color: theme.primary, fontWeight: "700" },
   enlace: { textDecorationLine: "underline", textDecorationStyle: "dotted" },
+  palabras: { flexDirection: "row", flexWrap: "wrap", columnGap: 6 },
+  detalle: { backgroundColor: theme.crema, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, marginVertical: 2 },
 });

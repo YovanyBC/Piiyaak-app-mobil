@@ -17,6 +17,7 @@
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  ScrollView,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -170,9 +171,19 @@ export default function Inicio() {
             </ThemedText>
           </View>
         ) : null}
+        {/* Sin búsqueda, el inicio se desplaza: con letra grande los módulos no caben en la pantalla. */}
+        <ScrollView
+          testID="home-scroll"
+          style={[styles.homeScroll, searchMode ? styles.hidden : null]}
+          contentContainerStyle={styles.homeScrollContent}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.montana} colors={[theme.montana]} />
+          }
+        >
         <View
           testID="home-sugeridas"
-          style={[styles.homeBlock, searchMode ? styles.hidden : null]}
+          style={styles.homeBlock}
         >
           {suggested.length > 0 ? (
             <Reveal delay={0}>
@@ -190,14 +201,16 @@ export default function Inicio() {
         </View>
         <View
           testID="home-modulos"
-          style={[styles.homeBlock, searchMode ? styles.hidden : null]}
+          style={styles.homeBlock}
         >
           <Reveal delay={80}>
             <View style={styles.tiles}>
               {MODULES.map((modulo) => (
                 <Card key={modulo.href} onPress={() => router.push(modulo.href)} style={styles.tile}>
-                  <modulo.icon size={24} color={theme.primary} />
-                  <ThemedText variant="label">{modulo.title}</ThemedText>
+                  <modulo.icon size={26} color={theme.primary} />
+                  <ThemedText variant="label" style={styles.tileLabel} numberOfLines={2}>
+                    {modulo.title}
+                  </ThemedText>
                 </Card>
               ))}
             </View>
@@ -206,11 +219,12 @@ export default function Inicio() {
             <ConvocatoriaUdea />
           </Reveal>
         </View>
+        </ScrollView>
         <FlatList
           testID="lista-resultados"
           data={results}
           keyExtractor={(w) => w.id}
-          style={styles.list}
+          style={[styles.list, searchMode ? null : styles.hidden]}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
@@ -268,6 +282,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   hidden: { display: "none" },
+  homeScroll: { flex: 1 },
+  homeScrollContent: { paddingBottom: spacing.xl },
   wodLabel: { textTransform: "uppercase" },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {
@@ -277,6 +293,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
+  tileLabel: { textAlign: "center" },
   muted: { color: theme.muted, textAlign: "center" },
   onPhoto: { color: theme.onTint },
   list: { flex: 1 },

@@ -396,6 +396,11 @@ export default function Ajustes() {
             onPress={() => Linking.openURL(urlColaborar()).catch(() => {})}
           />
           <Button
+            title="Revisar ejemplos (revisores)"
+            variant="secondary"
+            onPress={() => Linking.openURL(`${API_BASE_URL}/revision/ejemplos`).catch(() => {})}
+          />
+          <Button
             title="Presta tu voz o dona"
             variant="secondary"
             onPress={() => Linking.openURL(`${API_BASE_URL}/apoya`).catch(() => {})}

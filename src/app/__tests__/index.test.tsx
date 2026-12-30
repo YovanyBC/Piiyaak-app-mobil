@@ -169,10 +169,10 @@ describe("Inicio (pantalla)", () => {
     expect(screen.getByPlaceholderText("Buscar palabra...")).toBeTruthy();
     // Carrusel y tiles se ocultan con display none (no se desmontan).
     expect(
-      StyleSheet.flatten(screen.getByTestId("home-sugeridas", { includeHiddenElements: true }).props.style)
+      StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
     ).toMatchObject({ display: "none" });
     expect(
-      StyleSheet.flatten(screen.getByTestId("home-modulos", { includeHiddenElements: true }).props.style)
+      StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
     ).toMatchObject({ display: "none" });
     // Acciones de modo búsqueda presentes.
     expect(screen.getByLabelText("Limpiar búsqueda")).toBeTruthy();
@@ -213,10 +213,10 @@ describe("Inicio (pantalla)", () => {
 
     // Home completo de vuelta: bloques visibles, sin resultados ni Cancelar.
     expect(
-      StyleSheet.flatten(screen.getByTestId("home-sugeridas", { includeHiddenElements: true }).props.style)
+      StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
     ).not.toMatchObject({ display: "none" });
     expect(
-      StyleSheet.flatten(screen.getByTestId("home-modulos", { includeHiddenElements: true }).props.style)
+      StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
     ).not.toMatchObject({ display: "none" });
     expect(screen.getByText("Palabras sugeridas")).toBeTruthy();
     expect(screen.getByText("Cursos")).toBeTruthy();

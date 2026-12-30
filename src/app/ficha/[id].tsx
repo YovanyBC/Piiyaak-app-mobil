@@ -299,7 +299,7 @@ export default function Ficha() {
           </View>
         ) : null}
         <FormasFicha kv={store} fichaId={word.id} verForma={ver} />
-        <EjemplosFicha kv={store} fichaId={word.id} examples={word.examples} verForma={ver} />
+        <EjemplosFicha kv={store} fichaId={word.id} examples={word.examples} verForma={ver} territorio={miTerritorio} />
         <Button
           title={isFav ? "En favoritas" : "Guardar en favoritas"}
           onPress={() => toggleFavorite(word)}
