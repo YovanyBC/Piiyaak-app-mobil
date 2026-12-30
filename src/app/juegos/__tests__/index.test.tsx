@@ -62,7 +62,7 @@ describe("Juegos (hub)", () => {
 
     render(<JuegosHub />);
 
-    expect(await screen.findByText("Flashcards")).toBeTruthy();
+    expect(await screen.findByText("Tarjetas")).toBeTruthy();
     expect(screen.getByText("Relaciona")).toBeTruthy();
     expect(screen.getByText("Completar")).toBeTruthy();
     expect(screen.getByText("Ordena")).toBeTruthy();
@@ -100,10 +100,10 @@ describe("Juegos (hub)", () => {
     setDbDouble({ store });
 
     render(<JuegosHub />);
-    await screen.findByText("Flashcards");
+    await screen.findByText("Tarjetas");
 
     const user = userEvent.setup();
-    await user.press(screen.getByLabelText("Flashcards"));
+    await user.press(screen.getByLabelText("Tarjetas"));
 
     expect(mockRouter.push).toHaveBeenCalledWith("/juegos/flashcards");
   });

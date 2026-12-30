@@ -17,7 +17,7 @@ import { Screen, ThemedText, Card, Chip } from "../../components/ui";
 /** Juegos del diccionario: ícono lucide + ruta bajo /juegos/[id]. */
 const GAMES = [
   { id: "familia", title: "La familia", desc: "¿Cómo llamas a tu hermano, a tu tía o a tu abuela? Tres juegos de parentesco", icon: Users },
-  { id: "flashcards", title: "Flashcards", desc: "Opción múltiple ES ↔ Nasa Yuwe", icon: ListChecks },
+  { id: "flashcards", title: "Tarjetas", desc: "Elige la traducción correcta (español ↔ Nasa Yuwe)", icon: ListChecks },
   { id: "relacionar", title: "Relaciona", desc: "Une cada palabra en español con su pareja en Nasa Yuwe", icon: Link2 },
   { id: "completar", title: "Completar", desc: "Completa la traducción", icon: PencilLine },
   { id: "ordena", title: "Ordena", desc: "Ordena las fichas de la palabra", icon: Puzzle },

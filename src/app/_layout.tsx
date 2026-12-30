@@ -95,7 +95,7 @@ export default function RootLayout() {
           <Tabs.Screen name="ajustes" options={{ title: "Ajustes", tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }} />
           <Tabs.Screen name="ficha/[id]" options={oculta("Ficha")} />
           <Tabs.Screen name="juegos/index" options={oculta("Juegos")} />
-          <Tabs.Screen name="juegos/flashcards" options={oculta("Flashcards")} />
+          <Tabs.Screen name="juegos/flashcards" options={oculta("Tarjetas")} />
           <Tabs.Screen name="juegos/relacionar" options={oculta("Relaciona")} />
           <Tabs.Screen name="juegos/completar" options={oculta("Completar")} />
           <Tabs.Screen name="juegos/ordena" options={oculta("Ordena")} />
