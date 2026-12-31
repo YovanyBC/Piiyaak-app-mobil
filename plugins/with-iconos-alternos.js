@@ -7,7 +7,7 @@
  */
 const fs = require("fs")
 const path = require("path")
-const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins")
+const { withAndroidManifest, withAndroidStyles, withDangerousMod } = require("expo/config-plugins")
 const lista = require("../assets/iconos/lista.json")
 
 const FONDO = "#F5F0E6"
@@ -48,7 +48,7 @@ function conRecursos(config) {
         )
       }
       escribir("values", "icono_fondo.xml", `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="icono_fondo">${FONDO}</color></resources>
+<resources><color name="icono_fondo">${FONDO}</color><color name="icono_arranque">#173F35</color></resources>
 `)
       return cfg
     },
@@ -93,6 +93,18 @@ function conAlias(config) {
   })
 }
 
+/** Mientras arranca, la ventana es verde como el encabezado (antes, un pantallazo blanco). */
+function conFondo(config) {
+  return withAndroidStyles(config, (cfg) => {
+    const tema = (cfg.modResults.resources.style || []).find((s) => s.$.name === "AppTheme")
+    if (tema) {
+      tema.item = (tema.item || []).filter((i) => i.$.name !== "android:windowBackground")
+      tema.item.push({ $: { name: "android:windowBackground" }, _: "@color/icono_arranque" })
+    }
+    return cfg
+  })
+}
+
 module.exports = function withIconosAlternos(config) {
-  return conAlias(conRecursos(config))
+  return conFondo(conAlias(conRecursos(config)))
 }

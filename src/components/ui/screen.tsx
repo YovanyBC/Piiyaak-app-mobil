@@ -30,6 +30,9 @@ export interface ScreenProps {
   background?: ScreenBackground;
 }
 
+/** Arriba está el encabezado y abajo la barra de pestañas: ya respetan esos bordes. */
+const BORDES = ["left", "right"] as const;
+
 const styles = crearEstilos(() => ({
   root: {
     flex: 1,
@@ -66,7 +69,7 @@ const styles = crearEstilos(() => ({
 export function Screen({ children, style, background }: ScreenProps) {
   if (!background) {
     return (
-      <SafeAreaView style={[styles.root, style]} edges={["top", "bottom"]}>
+      <SafeAreaView style={[styles.root, style]} edges={BORDES}>
         {children}
       </SafeAreaView>
     );
@@ -91,7 +94,7 @@ export function Screen({ children, style, background }: ScreenProps) {
         style={[StyleSheet.absoluteFill, styles.scrim]}
       />
       <View testID="screen-topband" pointerEvents="none" style={styles.topband} />
-      <SafeAreaView style={[styles.photoContent, style]} edges={["top", "bottom"]}>
+      <SafeAreaView style={[styles.photoContent, style]} edges={BORDES}>
         {children}
       </SafeAreaView>
     </View>

@@ -159,6 +159,14 @@ describe("Inicio (pantalla)", () => {
     expect(mockRouter.push).toHaveBeenCalledWith("/cursos");
   });
 
+  it("sin búsqueda, el contenedor de resultados no ocupa pantalla", async () => {
+    await montarInicio();
+    // En Android no basta ocultar la lista: su contenedor de «deslizar» conserva flex.
+    expect(
+      StyleSheet.flatten(screen.getByTestId("home-resultados", { includeHiddenElements: true }).props.style)
+    ).toMatchObject({ display: "none" });
+  });
+
   it("oculta el home y lista resultados debajo del input al buscar", async () => {
     await montarInicio();
 
@@ -172,8 +180,8 @@ describe("Inicio (pantalla)", () => {
       StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
     ).toMatchObject({ display: "none" });
     expect(
-      StyleSheet.flatten(screen.getByTestId("home-scroll", { includeHiddenElements: true }).props.style)
-    ).toMatchObject({ display: "none" });
+      StyleSheet.flatten(screen.getByTestId("home-resultados", { includeHiddenElements: true }).props.style)
+    ).not.toMatchObject({ display: "none" });
     // Acciones de modo búsqueda presentes.
     expect(screen.getByLabelText("Limpiar búsqueda")).toBeTruthy();
     expect(screen.getByText("Cancelar")).toBeTruthy();

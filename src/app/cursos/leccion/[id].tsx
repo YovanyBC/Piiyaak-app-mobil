@@ -1,3 +1,4 @@
+import { nombreCategoria } from "../../../categorias";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View, Image, Linking } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -231,7 +232,7 @@ function WordCard({ word, fallbackLabel }: { word: WordRow | null; fallbackLabel
         <ThemedText variant="label" style={styles.wordSpanish}>
           {word.spanish}
         </ThemedText>
-        {word.category ? <Chip label={word.category} tone="accent" /> : null}
+        {word.category ? <Chip label={nombreCategoria(word.category)} tone="accent" /> : null}
       </View>
       {word.pronunciation ? (
         <ThemedText variant="caption" style={styles.wordPron}>

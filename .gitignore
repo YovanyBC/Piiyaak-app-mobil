@@ -8,8 +8,9 @@ node_modules/
 expo-env.d.ts
 # @end expo-cli
 # Native prebuild (regenerable with expo prebuild)
-android/
-ios/
+# Con «/» al inicio: solo la carpeta generada, no la de modules/icono-app.
+/android/
+/ios/
 
 # Build artifacts (seed/APK locales)
 dist/
