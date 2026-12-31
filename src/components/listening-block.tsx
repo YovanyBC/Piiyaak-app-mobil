@@ -8,9 +8,10 @@
  * audio no tiene fuente y el ejercicio sigue respondible.
  */
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { CheckCircle2, RotateCcw, Volume2 } from "lucide-react-native";
 import { theme, spacing, radiusScale, minHit } from "../theme";
+import { crearEstilos } from "../estilos";
 import { toAbsoluteUrl } from "../api";
 import { resolveCachedUri } from "../db/media-fs";
 import { createAudioPlayer, type AudioPlayer } from "../audio-player";
@@ -231,7 +232,7 @@ function AudioButton({ url }: { url: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   wrap: { gap: spacing.sm },
   noSource: { color: theme.muted },
   question: { color: theme.text },
@@ -257,4 +258,4 @@ const styles = StyleSheet.create({
   result: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   resultOk: { color: theme.success },
   resultBad: { color: theme.danger },
-});
+}));

@@ -4,9 +4,10 @@
  * app; solo la lista de verbos se descarga (y queda guardada).
  */
 import { useEffect, useMemo, useState } from "react";
-import { Linking, ScrollView, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useDb } from "../db-context";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Chip } from "../components/ui";
 import { verbos as cargarVerbos, type VerboWeb } from "../contenido-web";
 import { armar } from "../gramatica/armar";
@@ -139,7 +140,7 @@ export default function Formar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   pie: { color: theme.muted, fontSize: 12 },
@@ -150,4 +151,4 @@ const styles = StyleSheet.create({
   palabra: { color: theme.primary },
   enlace: { color: theme.primary, textDecorationLine: "underline" },
   pieza: { backgroundColor: theme.card, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, alignItems: "center" },
-});
+}));

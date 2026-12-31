@@ -6,12 +6,13 @@
  * por qué). Los emojis se reemplazan 1:1 por íconos lucide.
  */
 import { useEffect, useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { ScrollView, View, } from "react-native";
 import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { MIN_AUDIO_WORDS } from "../../lib/game-constants";
 import { theme, type, fonts, spacing, radiusScale } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Chip } from "../../components/ui";
 
 /** Juegos del diccionario: ícono lucide + ruta bajo /juegos/[id]. */
@@ -125,7 +126,7 @@ export default function JuegosHub() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   list: { flex: 1 },
   content: {
     gap: spacing.md,
@@ -168,4 +169,4 @@ const styles = StyleSheet.create({
     color: theme.muted,
   },
   pending: { color: theme.muted },
-});
+}));

@@ -1,7 +1,8 @@
 import { useEffect, useState, useRef } from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
+import { View, ScrollView } from "react-native";
 import { useDb } from "../../db-context";
 import { theme, fonts, spacing, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { pickGameWords } from "../../lib/game-words";
 import { shuffle } from "../../lib/game-random";
@@ -233,7 +234,7 @@ function cardSideStyle(side: "es" | "ny") {
     : { fontFamily: fonts.sansSemibold, color: theme.text };
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.md,
@@ -305,4 +306,4 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   muted: { color: theme.muted },
-});
+}));

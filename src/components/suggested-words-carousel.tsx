@@ -4,9 +4,9 @@ import {
   FlatList,
   Image,
   View,
-  StyleSheet,
-} from "react-native";
+  } from "react-native";
 import { theme, type, radiusScale, spacing, fonts } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Card, Chip, ThemedText } from "./ui";
 import { resolveIllustrationUri } from "../illustrations";
 import type { WordRow } from "../db/types";
@@ -131,7 +131,7 @@ export function SuggestedWordsCarousel({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   container: { gap: spacing.sm },
   listContent: { paddingHorizontal: spacing.xs },
   item: { marginRight: spacing.md },
@@ -161,10 +161,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: radiusScale.full,
-    backgroundColor: theme.border,
+    backgroundColor: "rgba(255, 255, 255, 0.7)",
   },
   dotActive: {
     width: 16,
     backgroundColor: theme.amarilloTierra,
   },
-});
+}));

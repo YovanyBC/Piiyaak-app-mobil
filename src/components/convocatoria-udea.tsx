@@ -1,6 +1,7 @@
 /** Convocatoria: cursos de Nasa Yuwe 1 y 2 en la UdeA (inscripción en la página de la UdeA). */
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking, View } from "react-native";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Card, ThemedText, Button } from "./ui";
 import { CURSOS_UDEA } from "../contenido-web";
 
@@ -22,10 +23,10 @@ export function ConvocatoriaUdea() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   card: { gap: spacing.xs },
-  etiqueta: { color: theme.territorio },
+  etiqueta: { color: theme.success },
   titulo: { color: theme.primary },
   muted: { color: theme.muted },
   botones: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginTop: spacing.xs },
-});
+}));

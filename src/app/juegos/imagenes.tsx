@@ -3,10 +3,11 @@
  * Al responder suena la palabra si tiene audio.
  */
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { RefreshCw } from "lucide-react-native";
 import { useDb } from "../../db-context";
 import { theme, fonts, spacing, radiusScale, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Button, Chip } from "../../components/ui";
 import { WordIllustration } from "../../components/word-illustration";
 import { shuffle, sampleRandom } from "../../lib/game-random";
@@ -161,7 +162,7 @@ export default function Imagenes() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   centro: { textAlign: "center" },
@@ -180,6 +181,6 @@ const styles = StyleSheet.create({
   },
   bien: { backgroundColor: theme.successSoft, borderColor: theme.success },
   mal: { backgroundColor: theme.dangerSoft, borderColor: theme.danger },
-  opcionTexto: { fontFamily: fonts.serifSemibold, fontSize: 18, lineHeight: 24, color: theme.montana, textAlign: "center" },
+  opcionTexto: { fontFamily: fonts.serifSemibold, fontSize: 18, lineHeight: 24, color: theme.primary, textAlign: "center" },
   final: { gap: spacing.md, alignItems: "center" },
-});
+}));

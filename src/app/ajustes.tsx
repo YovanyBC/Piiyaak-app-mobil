@@ -13,7 +13,7 @@
  *   comunicaba que no baja contenido).
  */
 import { useCallback, useEffect, useState } from "react";
-import { Linking, ScrollView, TextInput, TouchableOpacity, View, StyleSheet } from "react-native";
+import { Linking, ScrollView, TextInput, TouchableOpacity, View, } from "react-native";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -26,6 +26,7 @@ import { API_BASE_URL } from "../api";
 import { urlColaborar } from "../ficha-publica";
 import { obtenerTerritorios, useMiTerritorio, type TerritorioApp } from "../mi-territorio";
 import { usePreferenciaCaja } from "../preferencias";
+import { elegirModo, MODOS, usePreferenciaModo } from "../modo-color";
 import type { Caja } from "../contenido-remoto";
 
 const CAJAS: { id: Caja; label: string }[] = [
@@ -36,6 +37,7 @@ const CAJAS: { id: Caja; label: string }[] = [
 import { SOFT_LOGIN_PROMPT_AT } from "../db/outbox";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale, fonts } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Button, Chip } from "../components/ui";
 
 /** ISO → "hace 5 min" / "hace 2 h" / "hace 3 d" (fallback: ISO cruda). */
@@ -79,6 +81,7 @@ export default function Ajustes() {
   } = useDb();
   const router = useRouter();
   const [miTerritorio, setMiTerritorio] = useMiTerritorio(store);
+  const modoColor = usePreferenciaModo();
   const [cajaPalabras, setCajaPalabras] = usePreferenciaCaja(store, "palabras");
   const [cajaSonidos, setCajaSonidos] = usePreferenciaCaja(store, "sonidos");
   const [territorios, setTerritorios] = useState<TerritorioApp[]>([]);
@@ -367,6 +370,12 @@ export default function Ajustes() {
           <ThemedText variant="heading" style={styles.sectionTitle}>
             Preferencias
           </ThemedText>
+          <ThemedText variant="body">Modo de color (Automático usa el del teléfono):</ThemedText>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {MODOS.map((m) => (
+              <Chip key={m.id} label={m.label} selected={modoColor === m.id} onPress={() => elegirModo(m.id)} />
+            ))}
+          </View>
           <ThemedText variant="body">Palabras en fichas y listas (Aa las deja como están escritas):</ThemedText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {CAJAS.map((c) => (
@@ -411,7 +420,7 @@ export default function Ajustes() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { padding: spacing.mid, gap: spacing.mid },
   card: { gap: spacing.sm },
   sectionTitle: { marginBottom: spacing.xs },
@@ -426,7 +435,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: spacing.xs,
   },
-  rowValue: { color: theme.montanaDeep, fontFamily: fonts.sansMedium },
+  rowValue: { color: theme.primary, fontFamily: fonts.sansMedium },
   progressTrack: {
     height: 6,
     borderRadius: radiusScale.full,
@@ -435,7 +444,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     borderRadius: radiusScale.full,
   },
   banner: {
@@ -456,10 +465,10 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius,
     padding: 12,
     fontSize: 16,
-    color: theme.montanaDeep,
+    color: theme.primary,
   },
   error: { color: theme.danger },
   link: { padding: 8, alignItems: "center" as const },
   hint: { color: theme.muted, textAlign: "center" as const, marginVertical: 4 },
   linkText: { color: theme.primary, fontFamily: fonts.sansMedium },
-});
+}));

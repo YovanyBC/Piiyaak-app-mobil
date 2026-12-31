@@ -4,14 +4,16 @@
  * quedan guardadas para verlas sin conexión.
  */
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Card, ThemedText } from "./ui";
 import type { KV } from "../contenido-remoto";
 import { ejemplosDeFicha, formasDeFicha, type EjemploWeb, type FormaWeb } from "../contenido-web";
 import { parseEjemplos } from "../ejemplos";
 import { explicarPieza } from "../ejemplos-piezas";
+import { BotonCopiar } from "./boton-copiar";
 
 type Antiguo = { nasaYuwe: string; spanish: string };
 
@@ -84,6 +86,7 @@ export function EjemplosFicha({
                   </Pressable>
                 );
               })}
+              <BotonCopiar texto={e.adaptado?.lenta ?? e.rapida ?? e.lenta} tamano={16} />
             </View>
             {tocada ? (
               <View style={styles.detalle}>
@@ -170,7 +173,7 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   ejemplo: { gap: 2, marginTop: spacing.sm, paddingLeft: spacing.sm, borderLeftWidth: 2, borderLeftColor: theme.terracota },
   forma: { marginTop: spacing.xs },
   muted: { color: theme.muted },
@@ -179,6 +182,6 @@ const styles = StyleSheet.create({
   resaltada: { fontWeight: "700", textDecorationLine: "underline", textDecorationColor: theme.terracota },
   resaltadaSinLinea: { color: theme.primary, fontWeight: "700" },
   enlace: { textDecorationLine: "underline", textDecorationStyle: "dotted" },
-  palabras: { flexDirection: "row", flexWrap: "wrap", columnGap: 6 },
+  palabras: { flexDirection: "row", flexWrap: "wrap", columnGap: 6, alignItems: "center" },
   detalle: { backgroundColor: theme.crema, borderRadius: 8, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, marginVertical: 2 },
-});
+}));

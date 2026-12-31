@@ -4,11 +4,12 @@
  * al 0.92, nunca hover); sin él es estático. El contenido es `children`:
  * el componente no describe datos, solo estructura.
  */
-import { Pressable, View, StyleSheet } from "react-native";
+import { Pressable, View, } from "react-native";
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import type { AccessibilityProps } from "react-native";
 import { theme, radiusScale, spacing, shadows } from "../../theme";
+import { crearEstilos } from "../../estilos";
 
 export interface CardProps {
   children: ReactNode;
@@ -19,7 +20,7 @@ export interface CardProps {
   accessibilityState?: AccessibilityProps["accessibilityState"];
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   base: {
     backgroundColor: theme.card,
     borderRadius: radiusScale.md,
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     padding: spacing.mid,
   },
   pressed: { opacity: 0.92 },
-});
+}));
 
 export function Card({
   children,

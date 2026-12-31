@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { TouchableOpacity, View, StyleSheet, ScrollView } from "react-native";
+import { TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { theme, spacing, radiusScale, shadows } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Button } from "../../components/ui";
 import type { WordRow } from "../../db/types";
 import { tokenizeOrdena, isOrdenaEligible } from "../../lib/ordena-tokenizer";
@@ -180,7 +181,7 @@ export default function Ordena() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: {
     gap: spacing.md,
     paddingHorizontal: spacing.md,
@@ -211,7 +212,7 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
   },
   placedTile: {
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     borderRadius: radiusScale.sm,
     borderCurve: "continuous",
     paddingHorizontal: spacing.md,
@@ -254,4 +255,4 @@ const styles = StyleSheet.create({
   score: { textAlign: "center", color: theme.text },
   link: { padding: spacing.md, alignItems: "center" },
   linkText: { color: theme.primary },
-});
+}));

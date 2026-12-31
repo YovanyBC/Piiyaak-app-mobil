@@ -11,10 +11,11 @@
  * tiene lecciones (lo calcula getCourses), así que el filtro es numérico.
  */
 import { useEffect, useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { View, } from "react-native";
 import { useRouter } from "expo-router";
 import { Award } from "lucide-react-native";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Card, ThemedText, Button } from "./ui";
 import type { CourseRow } from "../db/course-types";
 import type { CourseStore } from "../db/course-store";
@@ -133,7 +134,7 @@ export function CourseCelebration({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   wrap: { gap: spacing.md },
   card: { padding: spacing.xl },
   hero: { alignItems: "center", gap: spacing.sm },
@@ -150,4 +151,4 @@ const styles = StyleSheet.create({
   },
   suggestionTitle: { flex: 1, color: theme.text },
   suggestionCta: { color: theme.primary },
-});
+}));

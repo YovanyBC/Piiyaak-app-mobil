@@ -3,11 +3,12 @@
  * distintas. Se calculan con el diccionario guardado (sin red).
  */
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronRight } from "lucide-react-native";
 import { useDb } from "../db-context";
 import { theme, spacing, minHit } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card } from "../components/ui";
 import { agruparHomofonos, type GrupoHomofono } from "../lib/homofonos";
 import type { WordRow } from "../db/types";
@@ -62,10 +63,10 @@ export default function Homofonos() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   grupo: { gap: spacing.xs },
   fila: { flexDirection: "row", alignItems: "center", minHeight: minHit, borderTopWidth: 1, borderTopColor: theme.border },
   flex: { flex: 1 },
-});
+}));

@@ -99,3 +99,10 @@ jest.mock("expo-audio", () => ({
   })),
   AudioModule: {},
 }));
+
+// expo-clipboard y el almacén síncrono de expo-sqlite (modo de color).
+jest.mock("expo-clipboard", () => ({ __esModule: true, setStringAsync: jest.fn(async () => true) }));
+jest.mock("expo-sqlite/kv-store", () => {
+  const m = new Map<string, string>();
+  return { __esModule: true, default: { getItemSync: (k: string) => m.get(k) ?? null, setItemSync: (k: string, v: string) => void m.set(k, v) } };
+});

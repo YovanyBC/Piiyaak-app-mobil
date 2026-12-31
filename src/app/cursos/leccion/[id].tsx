@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, View, StyleSheet, Image, Linking } from "react-native";
+import { ScrollView, View, Image, Linking } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useDb } from "../../../db-context";
 import { useAuth } from "../../../auth";
 import { apiFetch, toAbsoluteUrl } from "../../../api";
 import { theme, spacing, radiusScale, fonts } from "../../../theme";
+import { crearEstilos } from "../../../estilos";
 import { resolveCachedUri } from "../../../db/media-fs";
 import { resolveAudioUri, resolveBundledAudioUri } from "../../../audio";
 import { resolveBundledIllustrationUri } from "../../../illustrations";
@@ -664,7 +665,7 @@ function renderBlock(
   }
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   scroll: { flex: 1 },
   content: {
     gap: spacing.md,
@@ -702,12 +703,12 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   wordHeader: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
-  wordNasa: { color: theme.montana, fontFamily: fonts.serifSemibold },
+  wordNasa: { color: theme.primary, fontFamily: fonts.serifSemibold },
   wordSpanish: { color: theme.muted, flexShrink: 1 },
   wordPron: { color: theme.muted },
   wordContext: { color: theme.text },
   vocabWrap: { gap: spacing.sm },
   navRow: { flexDirection: "row", gap: spacing.sm },
   navButton: { flex: 1 },
-  completed: { backgroundColor: theme.success, opacity: 1 },
-});
+  completed: { backgroundColor: theme.territorio, opacity: 1 },
+}));

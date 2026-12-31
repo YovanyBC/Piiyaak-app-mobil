@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, ScrollView, View, StyleSheet } from "react-native";
+import { Linking, Pressable, ScrollView, View, } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Volume2, Heart } from "lucide-react-native";
 import { useDb } from "../../db-context";
 import { theme, spacing } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import type { WordRow } from "../../db/types";
 import { createAudioPlayer, type AudioPlayer } from "../../audio-player";
 import { resolveAudioUri } from "../../audio";
@@ -12,11 +13,17 @@ import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
 import { useMiTerritorio } from "../../mi-territorio";
+import { BotonCopiar } from "../../components/boton-copiar";
 import { EjemplosFicha, FormasFicha } from "../../components/ficha-extras";
 import { usePreferenciaCaja, verForma } from "../../preferencias";
 
+/** Cada palabra arranca de cero: sin mostrar un momento la que se vio antes. */
 export default function Ficha() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <ContenidoFicha key={String(id)} id={String(id ?? "")} />;
+}
+
+function ContenidoFicha({ id }: { id: string }) {
   const { store, favorites, toggleFavorite, pushHistory } = useDb();
   const [word, setWord] = useState<WordRow | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -193,19 +200,22 @@ export default function Ficha() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <WordIllustration url={illustrationSrc} alt={word.spanish} />
-        {/* Entrega 1: Nasa Yuwe como título (mantener pulsado para copiar),
+        {/* Entrega 1: Nasa Yuwe como título (con botón de copiar),
             español debajo y sin pronunciación entre corchetes. */}
         {word.nasaYuwe ? (
           <View style={styles.titleBlock}>
-            <ThemedText
-              variant="word"
-              style={styles.title}
-              selectable
-              accessibilityLanguage="pbb"
-              accessibilityRole="header"
-            >
-              {tituloNasa ? ver(tituloNasa) : tituloNasa}
-            </ThemedText>
+            <View style={styles.tituloFila}>
+              <ThemedText
+                variant="word"
+                style={[styles.title, styles.tituloTexto]}
+                selectable
+                accessibilityLanguage="pbb"
+                accessibilityRole="header"
+              >
+                {tituloNasa ? ver(tituloNasa) : tituloNasa}
+              </ThemedText>
+              {tituloNasa ? <BotonCopiar texto={ver(tituloNasa)} /> : null}
+            </View>
             <ThemedText variant="body" style={styles.subtitle}>
               {word.spanish}
             </ThemedText>
@@ -318,7 +328,7 @@ export default function Ficha() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   otraFila: { flexDirection: "row", alignItems: "center", gap: 8 },
   otraTexto: { flex: 1 },
   scroll: { flex: 1 },
@@ -335,6 +345,8 @@ const styles = StyleSheet.create({
   },
   muted: { color: theme.muted },
   titleBlock: { gap: 2 },
+  tituloFila: { flexDirection: "row", alignItems: "center", gap: 4 },
+  tituloTexto: { flexShrink: 1 },
   title: {
     color: theme.primary,
   },
@@ -354,4 +366,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   bold: { fontWeight: "600" },
   territorios: { gap: spacing.xs, marginTop: spacing.xs },
-});
+}));

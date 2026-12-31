@@ -1,5 +1,6 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Text, View, } from "react-native";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 import { parseRichText, type BlockNode, type InlineNode } from "../lib/rich-text";
 
 export interface RichTextBlockProps {
@@ -68,7 +69,7 @@ function renderInline(nodes: InlineNode[]): React.ReactNode {
   });
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   h1: { fontSize: 20, fontWeight: "bold", marginBottom: 6, color: theme.primary },
   h2: { fontSize: 18, fontWeight: "bold", marginBottom: 4, color: theme.primary },
   h3: { fontSize: 16, fontWeight: "600", marginBottom: 4 },
@@ -79,4 +80,4 @@ const styles = StyleSheet.create({
   liText: { fontSize: 15, lineHeight: 22, flex: 1 },
   bold: { fontWeight: "bold" },
   italic: { fontStyle: "italic" },
-});
+}));

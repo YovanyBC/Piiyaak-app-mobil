@@ -4,10 +4,11 @@
  * (src/gramatica/juegos-familia.ts). Todo se juega tocando.
  */
 import { useEffect, useMemo, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
 import { useDb } from "../../db-context";
 import { theme, spacing } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Chip, Button } from "../../components/ui";
 import { useReproductor } from "../../components/use-reproductor";
 import { resolveAudioUri } from "../../audio";
@@ -366,7 +367,7 @@ export default function JuegosFamilia() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   gap: { gap: spacing.sm },
   muted: { color: theme.muted },
@@ -383,8 +384,8 @@ const styles = StyleSheet.create({
   sxita: { width: 48, height: 48 },
   flex: { flex: 1, minWidth: 160 },
   ficha: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center", borderRadius: 12, borderWidth: 2, borderColor: theme.border, backgroundColor: theme.card },
-  fichaElegida: { borderColor: theme.amarilloTierra, backgroundColor: "#fdf6e3" },
-  ok: { color: theme.territorio },
+  fichaElegida: { borderColor: theme.amarilloTierra, backgroundColor: theme.crema },
+  ok: { color: theme.success },
   cartas: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   carta: { width: "31%", minHeight: 72, borderRadius: 12, borderWidth: 2, alignItems: "center", justifyContent: "center", padding: 4 },
   oculta: { backgroundColor: COLORES.yo.fondo, borderColor: COLORES.yo.borde },
@@ -392,4 +393,4 @@ const styles = StyleSheet.create({
   leyenda: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   leyendaItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   cuadro: { width: 12, height: 12, borderRadius: 3, borderWidth: 1 },
-});
+}));

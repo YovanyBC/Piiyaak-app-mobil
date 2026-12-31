@@ -24,11 +24,11 @@ import {
   Platform,
   RefreshControl,
   View,
-  StyleSheet,
-} from "react-native";
+  } from "react-native";
 import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap, Puzzle, Shapes, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { theme, fonts, type, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card } from "../components/ui";
 import { useDb } from "../db-context";
 import { EmptyState } from "../components/empty-state";
@@ -279,7 +279,7 @@ export default function Inicio() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   avoider: { flex: 1 },
   chumbe: { width: "100%", height: 20 },
   searchHeader: {
@@ -330,4 +330,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.serifSemibold,
   },
   rowNy: { ...type.body, color: theme.primary },
-});
+}));

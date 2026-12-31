@@ -8,6 +8,7 @@ import { Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import { theme, radiusScale, spacing, shadows, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { ThemedText } from "./themed-text";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost";
@@ -24,12 +25,12 @@ export interface ButtonProps {
 
 /** Color del texto/spinner por variante (el fondo vive en el StyleSheet). */
 const FOREGROUND: Record<ButtonVariant, string> = {
-  primary: theme.onTint,
-  secondary: theme.primary,
-  ghost: theme.primary,
+  get primary() { return theme.onTint; },
+  get secondary() { return theme.primary; },
+  get ghost() { return theme.primary; },
 };
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   base: {
     minHeight: minHit,
     borderRadius: radiusScale.md,
@@ -41,7 +42,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   primary: {
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     boxShadow: shadows.raised,
   },
   primaryPressed: { backgroundColor: theme.montanaDeep },
@@ -56,7 +57,7 @@ const styles = StyleSheet.create({
   // `theme.montana` con canal alfa, no un color nuevo del sistema).
   ghostPressed: { backgroundColor: "rgba(23, 63, 53, 0.08)" },
   disabled: { opacity: 0.5 },
-});
+}));
 
 const PRESSED: Record<ButtonVariant, ViewStyle> = {
   primary: styles.primaryPressed,

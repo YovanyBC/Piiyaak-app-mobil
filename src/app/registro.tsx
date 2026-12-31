@@ -1,7 +1,8 @@
-import { Text, TouchableOpacity, View, StyleSheet, ScrollView } from "react-native";
+import { Text, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { REGISTRATION_DISABLED_MESSAGE } from "../api";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 
 /**
  * Pantalla informativa (Fase 3 APK, Google-first).
@@ -29,14 +30,14 @@ export default function Registro() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: { flex: 1, backgroundColor: theme.background },
   content: { padding: 16, gap: 8 },
   title: { fontSize: 24, fontWeight: "bold", color: theme.primary, textAlign: "center", marginBottom: 12 },
   card: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, padding: 16, marginBottom: 8 },
   message: { color: theme.text, fontSize: 16, lineHeight: 24, textAlign: "center" },
-  btn: { backgroundColor: theme.primary, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 4 },
+  btn: { backgroundColor: theme.montana, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 4 },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   link: { padding: 12, alignItems: "center" },
   linkText: { color: theme.primary, fontSize: 15 },
-});
+}));

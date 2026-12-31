@@ -8,7 +8,7 @@
  * refleja la categoría activa.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, View, StyleSheet } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, View, } from "react-native";
 import { useRouter } from "expo-router";
 import { BookOpen, Volume2, Pause } from "lucide-react-native";
 import { createAudioPlayer, type AudioPlayer } from "../audio-player";
@@ -16,6 +16,7 @@ import { resolveAudioUri } from "../audio";
 import { useDb } from "../db-context";
 import { EmptyState } from "../components/empty-state";
 import { theme, fonts, spacing, radiusScale, type } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Chip } from "../components/ui";
 import { Reveal } from "../components/motion";
 import type { WordRow } from "../db/types";
@@ -266,7 +267,7 @@ export default function Explorar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   audioBtn: { padding: spacing.xs, borderRadius: 999 },
   header: {
     gap: spacing.xs,
@@ -301,7 +302,7 @@ const styles = StyleSheet.create({
     // Barra de acento izquierda de 4px: ancho del paso xs de la grilla.
     width: spacing.xs,
     alignSelf: "stretch",
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
   },
   letterBody: {
     flex: 1,
@@ -338,4 +339,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
   },
-});
+}));
