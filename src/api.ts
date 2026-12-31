@@ -75,7 +75,7 @@ export async function loginRequest(
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
   });
-  if (res.status === 401) return null;
+  if (res.status === 401 || res.status === 403) return null; // 403: correo sin verificar
   if (!res.ok) throw new Error(`login ${res.status}`);
   const { url } = (await res.json().catch(() => ({}))) as { url?: string };
   if (url?.includes("error=")) return null;
