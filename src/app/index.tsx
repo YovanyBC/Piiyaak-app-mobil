@@ -17,6 +17,7 @@
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  Image,
   ScrollView,
   Keyboard,
   KeyboardAvoidingView,
@@ -53,10 +54,11 @@ const MODULES = [
   { title: "Sufijos y prefijos", icon: Shapes, href: "/piezas" },
 ] as const;
 
-/** Fondo fotográfico del home: tarjeta compuesta (blur-fill + nítida). */
+/** Fondo del home: verde montaña con el rombo de cuatro ventanas, como en la web. */
 const HOME_BACKGROUND = {
-  source: require("../../assets/images/encuentro-nasa-yuwe.jpg"),
+  source: require("../../assets/images/fondo-rombos.webp"),
 };
+const CHUMBE = require("../../assets/images/chumbe.webp");
 
 export default function Inicio() {
   const { store, ready, sync, lastSync, seedState, retrySeed, continueTextOnly, updateAvailable, acceptUpdate, dismissUpdate } = useDb();
@@ -139,6 +141,16 @@ export default function Inicio() {
         style={styles.avoider}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        {/* Franja de chumbe bajo el encabezado: decorativa. */}
+        <Image
+          testID="home-chumbe"
+          source={CHUMBE}
+          style={styles.chumbe}
+          resizeMode="cover"
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
         <View testID="search-header" style={styles.searchHeader}>
           <SearchField
             value={q}
@@ -269,6 +281,7 @@ export default function Inicio() {
 
 const styles = StyleSheet.create({
   avoider: { flex: 1 },
+  chumbe: { width: "100%", height: 20 },
   searchHeader: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,

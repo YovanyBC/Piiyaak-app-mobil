@@ -224,10 +224,11 @@ describe("Inicio (pantalla)", () => {
     expect(screen.queryByText("Cancelar")).toBeNull();
   });
 
-  it("renderiza el fondo fotográfico a cover", async () => {
+  it("renderiza el fondo de rombos a cover y la franja de chumbe", async () => {
     await montarInicio();
 
     expect(screen.getByTestId("screen-background").props.resizeMode).toBe("cover");
+    expect(screen.getByTestId("home-chumbe", { includeHiddenElements: true })).toBeTruthy();
   });
 
   it("el label Palabras sugeridas usa crema de contraste sobre la foto", async () => {

@@ -165,6 +165,6 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: 16,
-    backgroundColor: theme.primary,
+    backgroundColor: theme.amarilloTierra,
   },
 });
