@@ -190,7 +190,7 @@ describe("Ajustes con la UI de cuenta habilitada", () => {
     await user.press(screen.getByRole("button", { name: "Entrar" }));
 
     expect(
-      await screen.findByText(/No se pudo entrar/)
+      await screen.findByText(/no son correctos/)
     ).toBeTruthy();
   });
 

@@ -159,11 +159,10 @@ describe("apiFetch", () => {
 });
 
 describe("loginRequest", () => {
-  it("returns null when csrf missing", async () => {
+  it("lanza un error cuando falta el token csrf", async () => {
     const fetchMock = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) } as unknown as Response));
     vi.stubGlobal("fetch", fetchMock);
-    const res = await loginRequest("a@b.com", "pw");
-    expect(res).toBeNull();
+    await expect(loginRequest("a@b.com", "pw")).rejects.toThrow("csrf");
   });
 
   it("returns null on error location", async () => {
@@ -172,10 +171,10 @@ describe("loginRequest", () => {
         return { ok: true, status: 200, json: async () => ({ csrfToken: "t" }) } as unknown as Response;
       }
       return {
-        ok: true,
-        status: 302,
-        headers: new Headers({ location: "/?error=CredentialsSignin", "set-cookie": "next-auth.session-token=abc; Path=/" }),
-        json: async () => ({}),
+        ok: false,
+        status: 401,
+        headers: new Headers(),
+        json: async () => ({ url: "https://x/?error=CredentialsSignin" }),
       } as unknown as Response;
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -201,14 +200,12 @@ describe("loginRequest", () => {
         );
       }
       if (url.includes("/api/auth/callback/credentials")) {
-        const headers: Record<string, string> = opts.omitLocation
-          ? {}
-          : { location: opts.location ?? "/" };
+        const headers: Record<string, string> = {};
         if (opts.setCookie !== null) {
           headers["set-cookie"] =
             opts.setCookie ?? "next-auth.session-token=abc; Path=/; HttpOnly";
         }
-        return jsonResponse({}, { ok: true, status: 302, headers });
+        return jsonResponse(opts.omitLocation ? {} : { url: opts.location ?? "https://x/" }, { ok: true, status: 200, headers });
       }
       return jsonResponse(opts.user ?? {}, {
         ok: (opts.sessionStatus ?? 200) < 400,
@@ -234,23 +231,37 @@ describe("loginRequest", () => {
     expect(call[1].method).toBe("POST");
     expect(String(call[1].body)).toContain("csrfToken=t");
     expect(String(call[1].body)).toContain("email=a%40b.com");
+    // Sin redirección: en Android se perdía la cookie de sesión.
+    expect(String(call[1].body)).toContain("json=true");
+    expect(call[1].redirect).toBeUndefined();
   });
 
-  it("devuelve null cuando el endpoint de csrf falla", async () => {
+  it("lanza un error cuando el endpoint de csrf falla", async () => {
     const fetchMock = mockLoginFlow({ csrfOk: false });
-    expect(await loginRequest("a@b.com", "pw")).toBeNull();
+    await expect(loginRequest("a@b.com", "pw")).rejects.toThrow("csrf");
     // No intenta el callback cuando no hay token CSRF.
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("devuelve null cuando la respuesta de csrf no trae token", async () => {
+  it("lanza un error cuando la respuesta de csrf no trae token", async () => {
     mockLoginFlow({ omitCsrfToken: true });
-    expect(await loginRequest("a@b.com", "pw")).toBeNull();
+    await expect(loginRequest("a@b.com", "pw")).rejects.toThrow("csrf");
   });
 
-  it("devuelve null cuando el callback no devuelve cookie de sesión", async () => {
-    mockLoginFlow({ setCookie: null });
-    expect(await loginRequest("a@b.com", "pw")).toBeNull();
+  it("si el teléfono no entrega la cookie, usa la que guardó el sistema", async () => {
+    const fetchMock = mockLoginFlow({ setCookie: null, user: { user: { id: "u1", email: "a@b.com" } } });
+    const res = await loginRequest("a@b.com", "pw");
+    expect(res).toMatchObject({ cookie: "", user: { id: "u1" } });
+    expect((fetchMock.mock.calls[2] as unknown as [string, RequestInit?])[1]).toBeUndefined();
+  });
+
+  it("encuentra la cookie de sesión entre varias, aunque la fecha lleve coma", async () => {
+    mockLoginFlow({
+      setCookie:
+        "__Secure-next-auth.callback-url=x; Path=/, __Secure-next-auth.session-token=a.b-c_d; Path=/; Expires=Fri, 30 Jan 2027 10:00:00 GMT; HttpOnly",
+      user: { user: { id: "u1", email: "a@b.com" } },
+    });
+    expect((await loginRequest("a@b.com", "pw"))?.cookie).toBe("__Secure-next-auth.session-token=a.b-c_d");
   });
 
   it("acepta la cookie __Secure- de producción", async () => {

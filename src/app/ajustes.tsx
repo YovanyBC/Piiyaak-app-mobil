@@ -95,6 +95,7 @@ export default function Ajustes() {
     };
   }, [store]);
   const [email, setEmail] = useState("");
+  const [entrando, setEntrando] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -125,15 +126,25 @@ export default function Ajustes() {
   }, [store, lastSync, pendingOutboxCount]);
 
   async function handleLogin() {
+    if (entrando) return;
+    if (!email.trim() || !password) {
+      setError("Escribe tu correo y tu contraseña.");
+      return;
+    }
     setError(null);
-    const ok = await login(email, password);
-    // El login con email+contraseña sigue intacto. Si falla, puede ser una
-    // cuenta creada con Google que aún no tiene contraseña web (el flujo
-    // de credenciales no expone códigos, así que el hint va en el copy).
-    if (!ok)
-      setError(
-        "No se pudo entrar. Revisa tus datos o tu conexión. Si creaste tu cuenta con Google, crea tu contraseña en tu perfil de la web e intenta de nuevo."
-      );
+    setEntrando(true);
+    try {
+      // Si falla, puede ser una cuenta de Google que aún no tiene contraseña.
+      if (!(await login(email, password)))
+        setError(
+          "El correo o la contraseña no son correctos. Si creaste tu cuenta con Google, crea primero una contraseña en tu perfil de piiyaak.com."
+        );
+      else setPassword("");
+    } catch {
+      setError("No se pudo conectar con PIIYAAK. Revisa tu conexión e intenta de nuevo.");
+    } finally {
+      setEntrando(false);
+    }
   }
 
   /** Sync completo con feedback: antes un fallo quedaba sin aviso. */
@@ -239,7 +250,7 @@ export default function Ajustes() {
                     Olvidé mi contraseña
                   </ThemedText>
                 </TouchableOpacity>
-                <Button title="Entrar" variant="primary" onPress={handleLogin} />
+                <Button title={entrando ? "Entrando…" : "Entrar"} variant="primary" onPress={handleLogin} disabled={entrando} />
                 <ThemedText variant="caption" style={styles.hint}>
                   ¿Aún no tienes cuenta? Créala en piiyaak.com con Google y luego crea
                   tu contraseña en tu perfil para entrar aquí.
