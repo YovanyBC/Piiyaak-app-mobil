@@ -15,7 +15,7 @@ export const MODOS: { id: PreferenciaModo; label: string }[] = [
 const CLAVE = "piiyaak:modo-color";
 
 type Almacen = { getItemSync: (k: string) => string | null; setItemSync: (k: string, v: string) => void };
-function almacen(): Almacen | null {
+export function almacen(): Almacen | null {
   try {
     return require("expo-sqlite/kv-store").default as Almacen;
   } catch {

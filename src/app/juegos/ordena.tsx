@@ -1,3 +1,4 @@
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState } from "react";
 import { TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
@@ -103,7 +104,7 @@ export default function Ordena() {
     return (
       <Screen>
         <View style={styles.center}>
-          <ThemedText variant="body" style={styles.muted}>Preparando...</ThemedText>
+          <AvisoSxita pose="leyendo" texto="Preparando el diccionario…" />
         </View>
       </Screen>
     );

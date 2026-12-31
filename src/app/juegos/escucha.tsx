@@ -1,3 +1,4 @@
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState, useRef } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { Volume2 } from "lucide-react-native";
@@ -140,9 +141,7 @@ export default function Escucha() {
     return (
       <Screen>
         <View style={styles.center}>
-          <ThemedText variant="body" style={styles.muted}>
-            Preparando diccionario...
-          </ThemedText>
+          <AvisoSxita pose="escuchando" texto="Preparando el diccionario…" />
         </View>
       </Screen>
     );

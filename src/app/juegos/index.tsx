@@ -5,6 +5,7 @@
  * mientras el diccionario no esté listo (Card estática; la nota explica
  * por qué). Los emojis se reemplazan 1:1 por íconos lucide.
  */
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState } from "react";
 import { ScrollView, View, } from "react-native";
 import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle, Users } from "lucide-react-native";
@@ -117,9 +118,7 @@ export default function JuegosHub() {
           })}
         </View>
         {!store ? (
-          <ThemedText variant="body" style={styles.pending}>
-            Preparando diccionario...
-          </ThemedText>
+          <AvisoSxita pose="leyendo" texto="Preparando el diccionario…" size={96} />
         ) : null}
       </ScrollView>
     </Screen>

@@ -1,4 +1,5 @@
 /** Un relato: audio en Nasa Yuwe y en español, texto por partes e imágenes. */
+import { AvisoSxita } from "../../components/sxita";
 import { Image, ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Pause, Play } from "lucide-react-native";
@@ -18,9 +19,10 @@ export default function Relato() {
     return (
       <Screen>
         <View style={styles.content}>
-          <ThemedText style={styles.muted}>
-            {estado === "cargando" ? "Cargando relato…" : "Este relato no está disponible sin conexión todavía."}
-          </ThemedText>
+          <AvisoSxita
+            pose={estado === "cargando" ? "leyendo" : "mapa"}
+            texto={estado === "cargando" ? "Cargando relato…" : "Este relato no está disponible sin conexión todavía."}
+          />
         </View>
       </Screen>
     );

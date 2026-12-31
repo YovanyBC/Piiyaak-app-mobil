@@ -1,4 +1,5 @@
 /** Lista de relatos en Nasa Yuwe con su traducción. */
+import { AvisoSxita } from "../../components/sxita";
 import { Image, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale } from "../../theme";
@@ -16,11 +17,12 @@ export default function Relatos() {
         <ThemedText variant="body" style={styles.muted}>
           Historias en Nasa Yuwe para escuchar y leer, con su traducción al español.
         </ThemedText>
-        {estado === "cargando" ? <ThemedText style={styles.muted}>Cargando relatos…</ThemedText> : null}
+        {estado === "cargando" ? <AvisoSxita pose="leyendo" texto="Cargando relatos…" /> : null}
         {estado === "sin-datos" ? (
-          <ThemedText style={styles.muted}>
-            Conéctate a internet una vez para descargar los relatos. Después se pueden leer sin conexión.
-          </ThemedText>
+          <AvisoSxita
+            pose="mapa"
+            texto="Conéctate a internet una vez para descargar los relatos. Después se pueden leer sin conexión."
+          />
         ) : null}
         {(relatos ?? []).map((r) => (
           <Card key={r.id} onPress={() => router.push(`/relatos/${r.id}` as never)} accessibilityRole="button" accessibilityLabel={r.titulo}>

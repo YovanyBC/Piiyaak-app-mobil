@@ -1,3 +1,4 @@
+import { Sxita } from "../components/sxita";
 import { FlatList, RefreshControl, Text, TouchableOpacity, View, } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
@@ -27,7 +28,7 @@ export default function Historial() {
   return (
     <View style={styles.root}>
       {history.length === 0 ? (
-        <EmptyState message="Las fichas que abras aparecerán aquí." icon="🕐" />
+        <EmptyState message="Las fichas que abras aparecerán aquí." icon={<Sxita pose="saludando" />} />
       ) : (
         <>
           <TouchableOpacity style={styles.clearBtn} onPress={handleClear}>

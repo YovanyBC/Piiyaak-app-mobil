@@ -55,7 +55,7 @@ const FONT_MAP = {
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(FONT_MAP);
   const modo = useModo();
-  // Ícono de la app: alterna entre el símbolo y Sxita cada dos semanas.
+  // Ícono de la app: cambia cada día (Ajustes permite dejar uno fijo).
   useEffect(() => iniciarIconoAlterno(), []);
   if (!fontsLoaded) {
     // Carga en milisegundos desde el APK: sin fuente = sin render.
@@ -96,7 +96,7 @@ export default function RootLayout() {
               headerTitle: () => (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Image source={logoWhite} style={{ width: 28, height: 28 }} resizeMode="contain" />
-                  <Text style={{ fontFamily: fonts.serifSemibold, fontSize: 20, color: theme.onTint }}>Piiyaak</Text>
+                  <Text style={{ fontFamily: fonts.serifSemibold, fontSize: 20, color: theme.onTint }}>Nasa Yuwe PIIYAAK</Text>
                 </View>
               ),
             }}

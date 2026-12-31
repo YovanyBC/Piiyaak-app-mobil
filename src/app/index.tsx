@@ -14,6 +14,8 @@
  * estado crítico y siguen visibles mientras se busca. La lógica de
  * datos —debounce, palabra del día, sync, semilla, avisos— queda intacta.
  */
+import { proponerPalabras } from "../icono-alterno";
+import { AvisoSxita, Sxita } from "../components/sxita";
 import { useEffect, useState } from "react";
 import {
   FlatList,
@@ -105,6 +107,7 @@ export default function Inicio() {
       try {
         const words = await loadSuggestedWords(store, today);
         if (alive) setSuggested(words);
+        proponerPalabras(words.map((w) => w.spanish));
       } catch {
         // offline sin caché: no hay palabras sugeridas
       }
@@ -178,9 +181,7 @@ export default function Inicio() {
           </View>
         ) : !ready ? (
           <View style={styles.notices}>
-            <ThemedText variant="body" style={[styles.muted, styles.onPhoto]}>
-              Preparando diccionario offline...
-            </ThemedText>
+            <AvisoSxita pose="leyendo" texto="Preparando el diccionario sin conexión…" size={96} sobreFoto />
           </View>
         ) : null}
         {/* Sin búsqueda, el inicio se desplaza: con letra grande los módulos no caben en la pantalla. */}
@@ -248,7 +249,7 @@ export default function Inicio() {
                   </ThemedText>
                 </View>
               ) : results.length === 0 ? (
-                <EmptyState message="Sin resultados" icon="🔍" tone="onPhoto" />
+                <EmptyState message="Sin resultados" icon={<Sxita pose="pensando" size={110} />} tone="onPhoto" />
               ) : null
             ) : null
           }

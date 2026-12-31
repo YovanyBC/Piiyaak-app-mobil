@@ -1,46 +1,55 @@
 /**
- * Ícono alterno de la app (Android): agrega dos activity-alias al manifiesto
- * (IconoSimbolo = ícono de siempre, IconoSxita = cara de Sxita) y copia los
- * recursos del ícono de Sxita. El módulo local modules/icono-app los alterna.
+ * Íconos de la app (Android): un activity-alias por cada ícono de
+ * assets/iconos/lista.json (símbolo, Sxita y las ilustraciones), todos con el
+ * sello PIIYAAK en el mismo lugar. El módulo local modules/icono-app los
+ * cambia y src/icono-alterno.ts decide cuál toca. Android solo permite íconos
+ * que ya vienen en el APK. Se generan con scripts/generar-iconos.py.
  */
 const fs = require("fs")
 const path = require("path")
 const { withAndroidManifest, withDangerousMod } = require("expo/config-plugins")
+const lista = require("../assets/iconos/lista.json")
 
 const FONDO = "#F5F0E6"
+const nombreDe = (id) => `Icono${id[0].toUpperCase()}${id.slice(1)}`
 
 function conRecursos(config) {
   return withDangerousMod(config, [
     "android",
     async (cfg) => {
       const res = path.join(cfg.modRequest.platformProjectRoot, "app/src/main/res")
-      const raiz = cfg.modRequest.projectRoot
-      const copiar = (desde, carpeta, nombre) => {
-        const dir = path.join(res, carpeta)
-        fs.mkdirSync(dir, { recursive: true })
-        fs.copyFileSync(path.join(raiz, desde), path.join(dir, nombre))
+      const escribir = (carpeta, nombre, texto) => {
+        fs.mkdirSync(path.join(res, carpeta), { recursive: true })
+        fs.writeFileSync(path.join(res, carpeta, nombre), texto)
       }
-      copiar("assets/icon-sxita-fg.png", "drawable", "ic_launcher_sxita_foreground.png")
-      copiar("assets/icon-sxita.png", "mipmap-xxxhdpi", "ic_launcher_sxita.png")
-      const anydpi = path.join(res, "mipmap-anydpi-v26")
-      fs.mkdirSync(anydpi, { recursive: true })
-      fs.writeFileSync(
-        path.join(anydpi, "ic_launcher_sxita.xml"),
-        `<?xml version="1.0" encoding="utf-8"?>
+      fs.mkdirSync(path.join(res, "drawable-xxxhdpi"), { recursive: true })
+      for (const { id } of lista) {
+        fs.copyFileSync(path.join(cfg.modRequest.projectRoot, `assets/iconos/${id}.webp`), path.join(res, "drawable-xxxhdpi", `icono_${id}_fg.webp`))
+        escribir(
+          "mipmap-anydpi-v26",
+          `icono_${id}.xml`,
+          `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@color/ic_launcher_sxita_fondo"/>
-  <foreground android:drawable="@drawable/ic_launcher_sxita_foreground"/>
+  <background android:drawable="@color/icono_fondo"/>
+  <foreground android:drawable="@drawable/icono_${id}_fg"/>
 </adaptive-icon>
 `
-      )
-      const values = path.join(res, "values")
-      fs.mkdirSync(values, { recursive: true })
-      fs.writeFileSync(
-        path.join(values, "ic_launcher_sxita.xml"),
-        `<?xml version="1.0" encoding="utf-8"?>
-<resources><color name="ic_launcher_sxita_fondo">${FONDO}</color></resources>
+        )
+        // Android 7 (sin íconos adaptables): fondo redondo + la misma imagen.
+        escribir(
+          "mipmap-anydpi",
+          `icono_${id}.xml`,
+          `<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item><shape android:shape="oval"><solid android:color="${FONDO}"/></shape></item>
+  <item android:drawable="@drawable/icono_${id}_fg"/>
+</layer-list>
 `
-      )
+        )
+      }
+      escribir("values", "icono_fondo.xml", `<?xml version="1.0" encoding="utf-8"?>
+<resources><color name="icono_fondo">${FONDO}</color></resources>
+`)
       return cfg
     },
   ])
@@ -75,10 +84,10 @@ function conAlias(config) {
         },
       ],
     })
+    const nombres = lista.map((x) => nombreDe(x.id))
     app["activity-alias"] = [
-      ...(app["activity-alias"] || []).filter((a) => !["IconoSimbolo", "IconoSxita"].some((n) => a.$["android:name"] === `.${n}`)),
-      alias("IconoSimbolo", "@mipmap/ic_launcher", true),
-      alias("IconoSxita", "@mipmap/ic_launcher_sxita", false),
+      ...(app["activity-alias"] || []).filter((a) => !nombres.some((n) => a.$["android:name"] === `.${n}`)),
+      ...lista.map((x) => alias(nombreDe(x.id), `@mipmap/icono_${x.id}`, x.id === "simbolo")),
     ]
     return cfg
   })

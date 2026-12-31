@@ -1,3 +1,4 @@
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState, useRef } from "react";
 import { View, ScrollView } from "react-native";
 import { useDb } from "../../db-context";
@@ -111,9 +112,7 @@ export default function Relacionar() {
     return (
       <Screen>
         <View style={styles.center}>
-          <ThemedText variant="body" style={styles.muted}>
-            Preparando diccionario...
-          </ThemedText>
+          <AvisoSxita pose="leyendo" texto="Preparando el diccionario…" />
         </View>
       </Screen>
     );
