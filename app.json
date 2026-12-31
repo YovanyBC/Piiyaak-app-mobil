@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Piiyaak",
+    "name": "Nasa Yuwe",
     "slug": "piiyaak",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -22,7 +22,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon-launcher-fg.png",
-        "backgroundColor": "#FFFFFF"
+        "backgroundColor": "#F5F0E6"
       },
       "package": "com.piiyaak.app"
     },

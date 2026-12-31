@@ -95,7 +95,7 @@ describe("Escucha (pantalla)", () => {
   it("muestra el estado de preparación mientras no hay diccionario", () => {
     setDbDouble({ store: null });
     render(<Escucha />);
-    expect(screen.getByText("Preparando diccionario...")).toBeTruthy();
+    expect(screen.getByText("Preparando el diccionario…")).toBeTruthy();
   });
 
   it("exige al menos 4 palabras con audio publicado", async () => {

@@ -12,6 +12,7 @@
  *   cuando hay pendientes; antes se llamaba "Sincronizar datos" y no
  *   comunicaba que no baja contenido).
  */
+import { OPCIONES_ICONO, elegirIcono, preferenciaIcono, puedeCambiarIcono } from "../icono-alterno";
 import { useCallback, useEffect, useState } from "react";
 import { Linking, ScrollView, TextInput, TouchableOpacity, View, } from "react-native";
 import {
@@ -83,6 +84,7 @@ export default function Ajustes() {
   const [miTerritorio, setMiTerritorio] = useMiTerritorio(store);
   const modoColor = usePreferenciaModo();
   const [cajaPalabras, setCajaPalabras] = usePreferenciaCaja(store, "palabras");
+  const [icono, setIcono] = useState(preferenciaIcono);
   const [cajaSonidos, setCajaSonidos] = usePreferenciaCaja(store, "sonidos");
   const [territorios, setTerritorios] = useState<TerritorioApp[]>([]);
   useEffect(() => {
@@ -376,6 +378,24 @@ export default function Ajustes() {
               <Chip key={m.id} label={m.label} selected={modoColor === m.id} onPress={() => elegirModo(m.id)} />
             ))}
           </View>
+          {puedeCambiarIcono() ? (
+            <>
+              <ThemedText variant="body">Ícono de la app (cambia al salir de la app):</ThemedText>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {OPCIONES_ICONO.map((o) => (
+                  <Chip
+                    key={o.id}
+                    label={o.label}
+                    selected={icono === o.id}
+                    onPress={() => {
+                      elegirIcono(o.id);
+                      setIcono(o.id);
+                    }}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
           <ThemedText variant="body">Palabras en fichas y listas (Aa las deja como están escritas):</ThemedText>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             {CAJAS.map((c) => (

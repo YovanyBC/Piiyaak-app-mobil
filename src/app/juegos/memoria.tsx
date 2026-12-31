@@ -1,4 +1,5 @@
 /** Memoria: voltea dos cartas y encuentra cada palabra con su traducción. */
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { RefreshCw } from "lucide-react-native";
@@ -76,7 +77,7 @@ export default function Memoria() {
           </ThemedText>
           {terminado ? <Chip label="¡Completado!" tone="success" /> : null}
         </View>
-        {mazo.length === 0 ? <ThemedText style={styles.muted}>Preparando diccionario…</ThemedText> : null}
+        {mazo.length === 0 ? <AvisoSxita pose="leyendo" texto="Preparando el diccionario…" /> : null}
         <View style={styles.tablero}>
           {mazo.map((c) => {
             const visible = hechas.has(c.wordId) || abiertas.includes(c.key);

@@ -1,3 +1,4 @@
+import { AvisoSxita } from "../../components/sxita";
 import { useState, useEffect } from "react";
 import { TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
@@ -70,7 +71,7 @@ export default function Completar() {
   }, [store]);
 
   const word = words[current];
-  if (!word) return <Screen><View style={styles.center}><ThemedText variant="body" style={styles.muted}>Cargando...</ThemedText></View></Screen>;
+  if (!word) return <Screen><View style={styles.center}><AvisoSxita pose="leyendo" texto="Cargando…" /></View></Screen>;
   const isCorrect = normalize(input) === normalize(word.nasaYuwe);
 
   const handleCheck = () => {
@@ -85,8 +86,8 @@ export default function Completar() {
     else setCurrent((c) => c + 1);
   };
 
-  if (!store) return <Screen><View style={styles.center}><ThemedText variant="body" style={styles.muted}>Preparando...</ThemedText></View></Screen>;
-  if (words.length === 0) return <Screen><View style={styles.center}><ThemedText variant="body" style={styles.muted}>Cargando...</ThemedText></View></Screen>;
+  if (!store) return <Screen><View style={styles.center}><AvisoSxita pose="leyendo" texto="Preparando el diccionario…" /></View></Screen>;
+  if (words.length === 0) return <Screen><View style={styles.center}><AvisoSxita pose="leyendo" texto="Cargando…" /></View></Screen>;
 
   if (done) {
     return (

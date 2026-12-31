@@ -1,3 +1,4 @@
+import { Sxita } from "../components/sxita";
 import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, Text, TouchableOpacity, View, } from "react-native";
 import { useRouter } from "expo-router";
@@ -46,7 +47,7 @@ export default function Favoritos() {
   return (
     <View style={styles.root}>
       {words.length === 0 ? (
-        <EmptyState message="Sin favoritas. Marca palabras desde su ficha para verlas aquí sin conexión." icon="⭐" />
+        <EmptyState message="Sin favoritas. Marca palabras desde su ficha para verlas aquí sin conexión." icon={<Sxita pose="pista" />} />
       ) : (
         <FlatList
           data={words}

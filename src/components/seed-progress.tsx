@@ -5,6 +5,7 @@
  */
 import { Text, TouchableOpacity, View, } from "react-native";
 import { theme } from "../theme";
+import { Sxita } from "./sxita";
 import { crearEstilos } from "../estilos";
 import {
   seedStatusCopy,
@@ -29,6 +30,9 @@ export function SeedProgress({ state, onRetry, onTextOnly }: SeedProgressProps) 
 
   return (
     <View style={styles.card}>
+      <View style={styles.sxita}>
+        <Sxita pose={failed ? "mapa" : "leyendo"} size={96} />
+      </View>
       <Text style={styles.title}>{copy.title}</Text>
       {copy.detail && !failed ? <Text style={styles.detail}>{copy.detail}</Text> : null}
       {progress ? (
@@ -70,6 +74,7 @@ const styles = crearEstilos(() => ({
     borderWidth: 1,
     borderColor: theme.border,
   },
+  sxita: { alignItems: "center", marginBottom: 8 },
   title: { fontSize: 16, fontWeight: "600", textAlign: "center" },
   detail: { fontSize: 14, color: theme.muted, textAlign: "center", marginTop: 4 },
   track: {

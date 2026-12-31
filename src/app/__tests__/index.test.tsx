@@ -147,7 +147,7 @@ describe("Inicio (pantalla)", () => {
 
     await montarInicio();
 
-    expect(screen.getByText("Preparando diccionario offline...")).toBeTruthy();
+    expect(screen.getByText("Preparando el diccionario sin conexión…")).toBeTruthy();
   });
 
   it("abre el módulo de cursos al tocar su tarjeta", async () => {

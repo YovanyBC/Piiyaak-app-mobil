@@ -2,6 +2,7 @@
  * Imágenes y sonidos: mira la ilustración y elige la palabra en Nasa Yuwe.
  * Al responder suena la palabra si tiene audio.
  */
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { RefreshCw } from "lucide-react-native";
@@ -105,7 +106,7 @@ export default function Imagenes() {
         <ThemedText variant="body" style={styles.muted}>
           Mira la imagen y elige cómo se dice en Nasa Yuwe.
         </ThemedText>
-        {!listo ? <ThemedText style={styles.muted}>Preparando diccionario…</ThemedText> : null}
+        {!listo ? <AvisoSxita pose="leyendo" texto="Preparando el diccionario…" /> : null}
         {listo && rondas.length === 0 ? (
           <ThemedText style={styles.muted}>Se necesitan al menos 4 palabras con ilustración. Sincroniza el diccionario.</ThemedText>
         ) : null}

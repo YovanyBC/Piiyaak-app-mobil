@@ -1,3 +1,4 @@
+import { AvisoSxita } from "../../components/sxita";
 import { useEffect, useState } from "react";
 import { Text, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
@@ -56,8 +57,8 @@ export default function Flashcards() {
     return () => { alive = false; };
   }, [store, direction]);
 
-  if (!store) return <View style={styles.root}><Text style={styles.muted}>Preparando...</Text></View>;
-  if (questions.length === 0) return <View style={styles.root}><Text style={styles.muted}>Cargando preguntas...</Text></View>;
+  if (!store) return <View style={styles.root}><AvisoSxita pose="leyendo" texto="Preparando el diccionario…" /></View>;
+  if (questions.length === 0) return <View style={styles.root}><AvisoSxita pose="leyendo" texto="Cargando preguntas…" /></View>;
 
   const q = questions[current];
   if (!q) return <View style={styles.root}><Text style={styles.muted}>Cargando...</Text></View>;
