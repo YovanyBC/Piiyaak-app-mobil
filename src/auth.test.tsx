@@ -25,6 +25,7 @@ jest.mock("./api", () => {
     ...actual,
     apiFetch: jest.fn(),
     loginRequest: jest.fn(),
+    logoutRequest: jest.fn(async () => undefined),
   };
 });
 
@@ -104,6 +105,16 @@ describe("AuthProvider / useAuth", () => {
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(result.current.session).toBeNull();
     expect(mockDeleteItem).toHaveBeenCalledWith(SESSION_KEY);
+  });
+
+  it("sin conexión conserva la sesión guardada", async () => {
+    await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(STORED_SESSION));
+    mockDeleteItem.mockClear();
+    mockApiFetch.mockRejectedValue(new TypeError("Network request failed"));
+    const { result } = await renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.session).toEqual(STORED_SESSION);
+    expect(mockDeleteItem).not.toHaveBeenCalled();
   });
 
   it("elimina la sesión guardada cuando el JSON persistido es inválido", async () => {

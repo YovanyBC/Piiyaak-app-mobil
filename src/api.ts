@@ -38,7 +38,7 @@ export async function apiFetch(
   if (init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  if (session) headers.set("Cookie", session.cookie);
+  if (session?.cookie) headers.set("Cookie", session.cookie);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -49,9 +49,15 @@ export async function apiFetch(
 }
 
 /**
- * Login headless contra NextAuth credentials:
- * 1) GET csrf 2) POST callback con csrfToken 3) captura set-cookie.
- * Devuelve la sesión lista para apiFetch (o null si falla).
+ * Entra con correo y contraseña (NextAuth credentials):
+ * 1) token CSRF, 2) POST con `json: "true"`, 3) lee la cookie de sesión.
+ *
+ * Con `json` el servidor responde 200 o 401 sin redirigir. Es importante: en
+ * Android, fetch sigue las redirecciones aunque se pida «manual», y la cookie
+ * de sesión se perdía en el camino (nadie podía entrar desde la app).
+ *
+ * Devuelve null si los datos no son correctos; lanza un error si no hay conexión
+ * o el servidor falla.
  */
 export async function loginRequest(
   email: string,
@@ -59,36 +65,32 @@ export async function loginRequest(
 ): Promise<SessionState | null> {
   const base = API_BASE_URL;
   const csrfRes = await fetch(`${base}/api/auth/csrf`);
-  if (!csrfRes.ok) return null;
+  if (!csrfRes.ok) throw new Error(`csrf ${csrfRes.status}`);
   const { csrfToken } = (await csrfRes.json()) as { csrfToken?: string };
-  if (!csrfToken) return null;
+  if (!csrfToken) throw new Error("csrf sin token");
 
-  const body = new URLSearchParams({ csrfToken, email, password });
+  const body = new URLSearchParams({ csrfToken, email, password, json: "true" });
   const res = await fetch(`${base}/api/auth/callback/credentials`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: body.toString(),
-    redirect: "manual",
   });
-  // Éxito = 302 a / con cookie de sesión (error => 302 a /?error=...)
-  const location = res.headers.get("location") ?? "";
-  const setCookie = res.headers.get("set-cookie") ?? "";
-  const sessionCookie = setCookie
-    .split(",")
-    .map((c) => c.trim())
-    .find((c) => c.startsWith("next-auth.session-token=") || c.startsWith("__Secure-next-auth.session-token="));
-  if (!sessionCookie || location.includes("error=")) return null;
+  if (res.status === 401) return null;
+  if (!res.ok) throw new Error(`login ${res.status}`);
+  const { url } = (await res.json().catch(() => ({}))) as { url?: string };
+  if (url?.includes("error=")) return null;
 
-  const meRes = await fetch(`${base}/api/auth/session`, {
-    headers: { Cookie: sessionCookie.split(";")[0]! },
-  });
+  // Android une varias cookies con comas. Si no la entrega, la guarda el
+  // sistema y la manda solo: entonces se consulta la sesión sin cabecera.
+  const cookie = (res.headers.get("set-cookie") ?? "").match(/(?:__Secure-)?next-auth\.session-token=[^;,\s]+/)?.[0] ?? "";
+  const meRes = await fetch(`${base}/api/auth/session`, cookie ? { headers: { Cookie: cookie } } : undefined);
   if (!meRes.ok) return null;
   const me = (await meRes.json()) as {
     user?: { id?: string; email?: string; name?: string | null; role?: string };
   };
   if (!me.user?.id || !me.user?.email) return null;
   return {
-    cookie: sessionCookie.split(";")[0]!,
+    cookie,
     user: {
       id: me.user.id,
       email: me.user.email,
@@ -96,6 +98,21 @@ export async function loginRequest(
       role: me.user.role ?? "user",
     },
   };
+}
+
+/** Cierra la sesión también en las cookies que guarda el sistema. Nunca falla. */
+export async function logoutRequest(session: SessionState | null): Promise<void> {
+  try {
+    const headers: Record<string, string> = session?.cookie ? { Cookie: session.cookie } : {};
+    const { csrfToken } = (await (await fetch(`${API_BASE_URL}/api/auth/csrf`)).json()) as { csrfToken?: string };
+    await fetch(`${API_BASE_URL}/api/auth/signout`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ csrfToken: csrfToken ?? "", json: "true" }).toString(),
+    });
+  } catch {
+    // Sin conexión: la sesión del teléfono ya se borró.
+  }
 }
 
 /**
