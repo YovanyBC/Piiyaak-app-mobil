@@ -37,6 +37,10 @@ describe("ícono de la app", () => {
       expect(existsSync(`assets/iconos/${id}.webp`), id).toBe(true)
     }
   })
+  it("el código nativo que cambia el ícono está en el repositorio", () => {
+    expect(existsSync("modules/icono-app/android/build.gradle")).toBe(true)
+    expect(existsSync("modules/icono-app/android/src/main/java/expo/modules/iconoapp/IconoAppModule.kt")).toBe(true)
+  })
   it("sin módulo nativo no hace nada", () => {
     expect(() => iniciarIconoAlterno()()).not.toThrow()
   })

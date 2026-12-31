@@ -1,3 +1,4 @@
+import { nombreCategoria } from "../categorias";
 import { useEffect, useState } from "react";
 import {
   Dimensions,
@@ -111,7 +112,7 @@ export function SuggestedWordsCarousel({
                 <ThemedText variant="body" style={styles.spanish}>
                   {item.spanish}
                 </ThemedText>
-                {item.category ? <Chip label={item.category} tone="accent" /> : null}
+                {item.category ? <Chip label={nombreCategoria(item.category)} tone="accent" /> : null}
               </Card>
             </View>
           );

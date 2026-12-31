@@ -1,3 +1,4 @@
+import { nombreCategoria } from "../../categorias";
 import { useEffect, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, View, } from "react-native";
 import { useLocalSearchParams } from "expo-router";
@@ -249,7 +250,7 @@ function ContenidoFicha({ id }: { id: string }) {
           />
         ) : null}
         <View style={styles.chips}>
-          {ficha?.categoria || word.category ? <Chip label={ficha?.categoria ?? word.category ?? ""} tone="accent" /> : null}
+          {ficha?.categoria || word.category ? <Chip label={nombreCategoria(ficha?.categoria ?? word.category ?? "")} tone="accent" /> : null}
           {selloVisto ? (
             <Chip
               label={selloVisto.texto}

@@ -14,6 +14,7 @@
  * estado crítico y siguen visibles mientras se busca. La lógica de
  * datos —debounce, palabra del día, sync, semilla, avisos— queda intacta.
  */
+import { nombreCategoria } from "../categorias";
 import { proponerPalabras } from "../icono-alterno";
 import { AvisoSxita, Sxita } from "../components/sxita";
 import { useEffect, useState } from "react";
@@ -185,9 +186,11 @@ export default function Inicio() {
           </View>
         ) : null}
         {/* Sin búsqueda, el inicio se desplaza: con letra grande los módulos no caben en la pantalla. */}
+        {/* Se ocultan los contenedores, no las listas: en Android, una lista con
+            «desliza para actualizar» oculta con display none sigue ocupando su mitad. */}
+        <View testID="home-scroll" style={[styles.panel, searchMode ? styles.hidden : null]}>
         <ScrollView
-          testID="home-scroll"
-          style={[styles.homeScroll, searchMode ? styles.hidden : null]}
+          style={styles.homeScroll}
           contentContainerStyle={styles.homeScrollContent}
           keyboardShouldPersistTaps="handled"
           refreshControl={
@@ -233,11 +236,13 @@ export default function Inicio() {
           </Reveal>
         </View>
         </ScrollView>
+        </View>
+        <View testID="home-resultados" style={[styles.panel, searchMode ? null : styles.hidden]}>
         <FlatList
           testID="lista-resultados"
           data={results}
           keyExtractor={(w) => w.id}
-          style={[styles.list, searchMode ? null : styles.hidden]}
+          style={styles.list}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
@@ -270,11 +275,12 @@ export default function Inicio() {
                 <ThemedText variant="body" style={styles.rowNy}>
                   {item.nasaYuwe}
                 </ThemedText>
-                {item.category ? <ThemedText variant="caption">{item.category}</ThemedText> : null}
+                {item.category ? <ThemedText variant="caption">{nombreCategoria(item.category)}</ThemedText> : null}
               </View>
             </Card>
           )}
         />
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -295,6 +301,7 @@ const styles = crearEstilos(() => ({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
   },
+  panel: { flex: 1 },
   hidden: { display: "none" },
   homeScroll: { flex: 1 },
   homeScrollContent: { paddingBottom: spacing.xl },

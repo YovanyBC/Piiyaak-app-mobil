@@ -7,6 +7,7 @@
  * recuento global solo se muestra sin filtro: count() no filtrado no
  * refleja la categoría activa.
  */
+import { nombreCategoria } from "../categorias";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, RefreshControl, ScrollView, View, } from "react-native";
 import { useRouter } from "expo-router";
@@ -168,7 +169,7 @@ export default function Explorar() {
         {filters.map((f) => (
           <Chip
             key={f.value ?? "todas"}
-            label={f.label}
+            label={nombreCategoria(f.label)}
             selected={category === f.value}
             onPress={() => setCategory(f.value)}
           />
@@ -233,7 +234,7 @@ export default function Explorar() {
                         {item.nasaYuwe}
                       </ThemedText>
                     </View>
-                    {item.category ? <Chip label={item.category} tone="accent" /> : null}
+                    {item.category ? <Chip label={nombreCategoria(item.category)} tone="accent" /> : null}
                   </View>
                   {item.audioUrl ? (
                     <Pressable

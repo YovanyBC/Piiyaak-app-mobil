@@ -17,6 +17,7 @@ import { useEffect } from "react";
 import { iniciarIconoAlterno } from "../icono-alterno";
 import { iniciarModo, useModo } from "../modo-color";
 import { AuthProvider } from "../auth";
+import { Sxita } from "../components/sxita";
 import { DbProvider } from "../db-context";
 
 const logoWhite = require("../../assets/logo-white.png");
@@ -58,8 +59,12 @@ export default function RootLayout() {
   // Ícono de la app: cambia cada día (Ajustes permite dejar uno fijo).
   useEffect(() => iniciarIconoAlterno(), []);
   if (!fontsLoaded) {
-    // Carga en milisegundos desde el APK: sin fuente = sin render.
-    return null;
+    // Carga en milisegundos desde el APK. Sxita saluda mientras tanto.
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: theme.montana }}>
+        <Sxita pose="saludando" size={160} />
+      </View>
+    );
   }
 
   return (
