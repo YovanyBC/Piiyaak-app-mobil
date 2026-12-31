@@ -12,7 +12,18 @@ export type EjemploWeb = {
   es: string;
   territorio: string | null;
   etiqueta: string;
-  piezas: { texto: string; fichaId: string | null }[];
+  estado?: string;
+  /** Texto en el territorio pedido, si se adaptó (solo cambian las raíces). */
+  adaptado?: { lenta: string; rapida: string | null; territorio: string } | null;
+  piezas: { texto: string; fichaId: string | null; segmentos?: SegmentoWeb[] | null }[];
+};
+export type SegmentoWeb = {
+  texto: string;
+  tipo: "raiz" | "morfema" | "union" | "desconocido";
+  fichaId?: string | null;
+  morfemaId?: string | null;
+  significado?: string | null;
+  nombre?: string | null;
 };
 export type FormaWeb = { id: string; forma: string; significado: string | null; rasgos: string; territorio: string | null; etiqueta: string };
 export type MorfemaWeb = { id: string; forma: string; formaCorta: string | null; tipo: string; significado: string; territorioId: string | null; fichaId: string | null; ejemplo: string | null };
@@ -21,8 +32,9 @@ export type VerboWeb = { id: string; forma: string; spanish: string; claseVerbo:
 
 const lista = <K extends string>(k: K) => (x: unknown): x is Record<K, unknown[]> => !!x && Array.isArray((x as Record<K, unknown>)[k]);
 
-export async function ejemplosDeFicha(kv: KV, fichaId: string): Promise<EjemploWeb[]> {
-  const r = await cargarConCache(kv, `/api/ejemplos?ficha=${encodeURIComponent(fichaId)}`, `piiyaak:ejemplos:${fichaId}`, lista("ejemplos"));
+export async function ejemplosDeFicha(kv: KV, fichaId: string, territorio?: string | null): Promise<EjemploWeb[]> {
+  const t = territorio ? `&territorio=${encodeURIComponent(territorio)}` : "";
+  const r = await cargarConCache(kv, `/api/ejemplos?ficha=${encodeURIComponent(fichaId)}${t}`, `piiyaak:ejemplos:${fichaId}:${territorio ?? ""}`, lista("ejemplos"));
   return (r.data?.ejemplos as EjemploWeb[] | undefined) ?? [];
 }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { useFocusEffect } from "expo-router";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { ScrollView, View, } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { theme, fonts, spacing, radiusScale } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import type { CourseRow, ModuleRow } from "../../db/course-types";
 import { Screen, ThemedText, Card } from "../../components/ui";
 import { CourseCelebration } from "../../components/course-celebration";
@@ -186,7 +187,7 @@ export default function CursoDetail() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   scroll: { flex: 1 },
   content: {
     gap: spacing.md,
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
   },
   progressCaption: {
     color: theme.muted,
@@ -234,4 +235,4 @@ const styles = StyleSheet.create({
   lessonText: { flex: 1, gap: spacing.xs },
   lessonNumber: { color: theme.muted },
   lessonTitle: { color: theme.text },
-});
+}));

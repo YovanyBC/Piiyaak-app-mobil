@@ -17,7 +17,8 @@ import { Image, StyleSheet, View } from "react-native";
 import type { ImageSourcePropType, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { ReactNode } from "react";
-import { theme } from "../../theme";
+import { modoActual, theme } from "../../theme";
+import { crearEstilos } from "../../estilos";
 
 export interface ScreenBackground {
   source: ImageSourcePropType;
@@ -29,7 +30,7 @@ export interface ScreenProps {
   background?: ScreenBackground;
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: {
     flex: 1,
     backgroundColor: theme.background,
@@ -38,13 +39,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.montanaDeep,
   },
+  photo: { width: "100%", height: "100%" },
   tint: {
     backgroundColor: theme.territorio,
     opacity: 0.06,
   },
   scrim: {
     backgroundColor: theme.montanaDeep,
-    opacity: 0.1,
+    opacity: modoActual() === "oscuro" ? 0.6 : 0.1, // en oscuro el patrón queda más apagado
   },
   topband: {
     position: "absolute",
@@ -59,7 +61,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "transparent",
   },
-});
+}));
 
 export function Screen({ children, style, background }: ScreenProps) {
   if (!background) {
@@ -74,7 +76,8 @@ export function Screen({ children, style, background }: ScreenProps) {
       <Image
         testID="screen-background"
         source={background.source}
-        style={StyleSheet.absoluteFill}
+        // Sin ancho y alto, la imagen usa su tamaño original y solo se ve una esquina ampliada.
+        style={[StyleSheet.absoluteFill, styles.photo]}
         resizeMode="cover"
       />
       <View

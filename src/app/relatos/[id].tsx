@@ -1,8 +1,9 @@
 /** Un relato: audio en Nasa Yuwe y en español, texto por partes e imágenes. */
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { Pause, Play } from "lucide-react-native";
 import { theme, spacing, radiusScale, fonts } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Button } from "../../components/ui";
 import { useReproductor } from "../../components/use-reproductor";
 import { useRelatos } from "../../components/usar-relatos";
@@ -90,7 +91,7 @@ export default function Relato() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.sm, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   portada: { width: "100%", aspectRatio: 16 / 9, borderRadius: radiusScale.md, backgroundColor: theme.border },
@@ -98,9 +99,9 @@ const styles = StyleSheet.create({
   boton: { alignSelf: "stretch" },
   parte: { gap: spacing.sm },
   imagen: { width: "100%", aspectRatio: 4 / 3, borderRadius: radiusScale.sm, backgroundColor: theme.border },
-  nasa: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 27, color: theme.montana },
+  nasa: { fontFamily: fonts.serif, fontSize: 18, lineHeight: 27, color: theme.primary },
   es: { color: theme.text },
   vocab: { flexDirection: "row", gap: spacing.sm, flexWrap: "wrap" },
-  nasaCorto: { color: theme.montana },
+  nasaCorto: { color: theme.primary },
   creditos: { gap: 2, marginTop: spacing.md },
-});
+}));

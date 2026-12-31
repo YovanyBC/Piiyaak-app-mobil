@@ -15,10 +15,14 @@ import { Home, ArrowDownAZ, Heart, History, Settings, ArrowLeft } from "lucide-r
 import { Image, Pressable, Text, View } from "react-native";
 import { useEffect } from "react";
 import { iniciarIconoAlterno } from "../icono-alterno";
+import { iniciarModo, useModo } from "../modo-color";
 import { AuthProvider } from "../auth";
 import { DbProvider } from "../db-context";
 
 const logoWhite = require("../../assets/logo-white.png");
+
+// Antes de pintar: así no se ve un destello claro si la app está en oscuro.
+iniciarModo();
 
 /** Flecha «Volver» para las pantallas que no están en la barra inferior. */
 function Volver() {
@@ -50,6 +54,7 @@ const FONT_MAP = {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts(FONT_MAP);
+  const modo = useModo();
   // Ícono de la app: alterna entre el símbolo y Sxita cada dos semanas.
   useEffect(() => iniciarIconoAlterno(), []);
   if (!fontsLoaded) {
@@ -64,11 +69,18 @@ export default function RootLayout() {
           // «Atrás» vuelve a la pantalla anterior (la lista, el juego o la
           // ficha donde estaba), no siempre a Inicio.
           backBehavior="history"
+          // Al cambiar de modo, el contenido se vuelve a montar con los colores nuevos
+          // (la pantalla en la que está la persona no cambia).
+          screenLayout={({ children }) => (
+            <View key={modo} style={{ flex: 1, backgroundColor: theme.background }}>
+              {children}
+            </View>
+          )}
           screenOptions={{
             headerStyle: { backgroundColor: theme.montana },
             headerTintColor: theme.onTint,
             headerTitleStyle: { fontFamily: fonts.sansSemibold },
-            tabBarActiveTintColor: theme.montana,
+            tabBarActiveTintColor: theme.primary,
             tabBarInactiveTintColor: theme.muted,
             tabBarStyle: {
               backgroundColor: theme.card,
@@ -95,7 +107,7 @@ export default function RootLayout() {
           <Tabs.Screen name="ajustes" options={{ title: "Ajustes", tabBarIcon: ({ color, size }) => <Settings color={color} size={size} /> }} />
           <Tabs.Screen name="ficha/[id]" options={oculta("Ficha")} />
           <Tabs.Screen name="juegos/index" options={oculta("Juegos")} />
-          <Tabs.Screen name="juegos/flashcards" options={oculta("Flashcards")} />
+          <Tabs.Screen name="juegos/flashcards" options={oculta("Tarjetas")} />
           <Tabs.Screen name="juegos/relacionar" options={oculta("Relaciona")} />
           <Tabs.Screen name="juegos/completar" options={oculta("Completar")} />
           <Tabs.Screen name="juegos/ordena" options={oculta("Ordena")} />

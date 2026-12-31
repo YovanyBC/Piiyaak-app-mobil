@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View, StyleSheet, ScrollView } from "react-native";
+import { Text, TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { recoverRequest } from "../api";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 
 export default function Recuperar() {
   const router = useRouter();
@@ -46,15 +47,15 @@ export default function Recuperar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: { flex: 1, backgroundColor: theme.background },
   content: { padding: 16, gap: 8 },
   title: { fontSize: 24, fontWeight: "bold", color: theme.primary, textAlign: "center", marginBottom: 12 },
   hint: { color: theme.muted, fontSize: 14, marginBottom: 8, lineHeight: 20 },
   input: { backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: theme.radius, padding: 12, fontSize: 16 },
-  btn: { backgroundColor: theme.primary, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 4 },
+  btn: { backgroundColor: theme.montana, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 4 },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   link: { padding: 12, alignItems: "center" },
   linkText: { color: theme.primary, fontSize: 15 },
   msg: { color: theme.muted },
-});
+}));

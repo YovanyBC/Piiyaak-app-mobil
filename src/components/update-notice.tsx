@@ -5,8 +5,9 @@
  * `SeedProgress` (tarjeta, `theme.card`, botones ≥ 44pt, rol alert).
  * No bloquea: la app sigue operable con el texto local.
  */
-import { Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { Text, TouchableOpacity, View, } from "react-native";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 import type { UpdateAvailable } from "../db/update-notice";
 
 interface UpdateNoticeProps {
@@ -45,7 +46,7 @@ export function UpdateNotice({ update, onDownload, onLater }: UpdateNoticeProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   card: {
     backgroundColor: theme.card,
     borderRadius: theme.radius,
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
   detail: { fontSize: 14, color: theme.muted, textAlign: "center", marginTop: 4 },
   row: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 12 },
   btn: {
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     borderRadius: theme.radius,
     paddingHorizontal: 16,
     minHeight: 44,
@@ -74,4 +75,4 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   btnGhostText: { fontWeight: "600", fontSize: 16, color: theme.text },
-});
+}));

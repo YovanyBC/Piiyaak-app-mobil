@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { TextInput, TouchableOpacity, View, StyleSheet, ScrollView } from "react-native";
+import { TextInput, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { theme, spacing, radiusScale, fonts, type, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Button } from "../../components/ui";
 import { pickGameWords } from "../../lib/game-words";
 import type { WordRow } from "../../db/types";
@@ -142,7 +143,7 @@ export default function Completar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   center: {
     flex: 1,
     alignItems: "center",
@@ -190,4 +191,4 @@ const styles = StyleSheet.create({
   score: { textAlign: "center", color: theme.text },
   link: { padding: spacing.md, alignItems: "center" },
   linkText: { color: theme.primary },
-});
+}));

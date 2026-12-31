@@ -8,7 +8,7 @@
  * refleja la categoría activa.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, RefreshControl, ScrollView, View, StyleSheet } from "react-native";
+import { FlatList, Pressable, RefreshControl, ScrollView, View, } from "react-native";
 import { useRouter } from "expo-router";
 import { BookOpen, Volume2, Pause } from "lucide-react-native";
 import { createAudioPlayer, type AudioPlayer } from "../audio-player";
@@ -16,6 +16,7 @@ import { resolveAudioUri } from "../audio";
 import { useDb } from "../db-context";
 import { EmptyState } from "../components/empty-state";
 import { theme, fonts, spacing, radiusScale, type } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Chip } from "../components/ui";
 import { Reveal } from "../components/motion";
 import type { WordRow } from "../db/types";
@@ -142,7 +143,10 @@ export default function Explorar() {
   // "Todas" primero (sin filtro); el resto proviene del almacenamiento.
   const filters: { label: string; value: string | null }[] = [
     { label: "Todas", value: null },
-    ...categories.map((c) => ({ label: c, value: c })),
+    // Etiqueta con mayúscula inicial; una sola por categoría aunque los datos vengan con mayúsculas distintas.
+    ...categories
+      .filter((c, i, l) => l.findIndex((x) => x.toLocaleLowerCase("es") === c.toLocaleLowerCase("es")) === i)
+      .map((c) => ({ label: c.charAt(0).toLocaleUpperCase("es") + c.slice(1), value: c })),
   ];
 
   return (
@@ -229,12 +233,6 @@ export default function Explorar() {
                         {item.nasaYuwe}
                       </ThemedText>
                     </View>
-                    {item.pronunciation ? (
-                      <View style={styles.metaRow}>
-                        <Volume2 size={16} color={theme.primary} />
-                        <ThemedText variant="caption">{item.pronunciation}</ThemedText>
-                      </View>
-                    ) : null}
                     {item.category ? <Chip label={item.category} tone="accent" /> : null}
                   </View>
                   {item.audioUrl ? (
@@ -251,9 +249,7 @@ export default function Explorar() {
                         <Volume2 size={20} color={theme.primary} />
                       )}
                     </Pressable>
-                  ) : (
-                    <BookOpen size={16} color={theme.primary} />
-                  )}
+                  ) : null}
                 </View>
               </Card>
             </>
@@ -271,7 +267,7 @@ export default function Explorar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   audioBtn: { padding: spacing.xs, borderRadius: 999 },
   header: {
     gap: spacing.xs,
@@ -306,7 +302,7 @@ const styles = StyleSheet.create({
     // Barra de acento izquierda de 4px: ancho del paso xs de la grilla.
     width: spacing.xs,
     alignSelf: "stretch",
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
   },
   letterBody: {
     flex: 1,
@@ -343,4 +339,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.xs,
   },
-});
+}));

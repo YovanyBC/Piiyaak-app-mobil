@@ -3,10 +3,11 @@
  * de piiyaak.com y queda guardado para verlo sin internet.
  */
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../db-context";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Button } from "../components/ui";
 import { morfemas, type GrupoMorfemas, type MorfemaWeb } from "../contenido-web";
 
@@ -59,11 +60,11 @@ export default function Piezas() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   grupo: { gap: spacing.xs },
   fila: { flexDirection: "row", gap: spacing.sm, borderTopWidth: 1, borderTopColor: theme.border, paddingTop: spacing.xs },
   forma: { color: theme.primary, minWidth: 90 },
   flex: { flex: 1 },
-});
+}));

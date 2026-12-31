@@ -3,8 +3,9 @@
  * quién habla, de la relación y de quién es. Funciona sin red.
  */
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Chip } from "../components/ui";
 import { elegirPalabra, FUENTES_PARENTESCO, PARIENTES, TERMINOS, type Dueno, type Sexo } from "../gramatica/parentesco";
 
@@ -73,7 +74,7 @@ export default function Familia() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   pie: { color: theme.muted, fontSize: 12 },
@@ -83,4 +84,4 @@ const styles = StyleSheet.create({
   palabra: { color: theme.primary },
   nasa: { color: theme.primary },
   fila: { gap: 2 },
-});
+}));

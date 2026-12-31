@@ -3,8 +3,9 @@
  * recibe `SeedState` y callbacks; la lógica vive en `seed-machine.ts`.
  * Accesible (progressbar con valores, alert en error) y táctil (≥ 44pt).
  */
-import { Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { Text, TouchableOpacity, View, } from "react-native";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 import {
   seedStatusCopy,
   type SeedState,
@@ -60,7 +61,7 @@ export function SeedProgress({ state, onRetry, onTextOnly }: SeedProgressProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   card: {
     backgroundColor: theme.card,
     borderRadius: theme.radius,
@@ -79,11 +80,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     marginTop: 12,
   },
-  fill: { backgroundColor: theme.primary, borderRadius: 4 },
+  fill: { backgroundColor: theme.montana, borderRadius: 4 },
   errorHint: { fontSize: 14, color: theme.muted, textAlign: "center", marginTop: 8 },
   row: { flexDirection: "row", justifyContent: "center", gap: 8, marginTop: 12 },
   btn: {
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     borderRadius: theme.radius,
     paddingHorizontal: 16,
     minHeight: 44,
@@ -99,4 +100,4 @@ const styles = StyleSheet.create({
     borderColor: theme.border,
   },
   btnGhostText: { fontWeight: "600", fontSize: 16, color: theme.text },
-});
+}));

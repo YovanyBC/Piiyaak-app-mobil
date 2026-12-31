@@ -75,7 +75,7 @@ describe("Explorar (pantalla)", () => {
     await screen.findByText("agua");
 
     const user = userEvent.setup();
-    await user.press(screen.getByRole("button", { name: "naturaleza" }));
+    await user.press(screen.getByRole("button", { name: "Naturaleza" }));
 
     expect(await screen.findByText("2 palabras")).toBeTruthy();
     expect(screen.getByText("agua")).toBeTruthy();
@@ -98,7 +98,7 @@ describe("Explorar (pantalla)", () => {
     await screen.findByText("agua");
 
     const user = userEvent.setup();
-    await user.press(screen.getByRole("button", { name: "hogar" }));
+    await user.press(screen.getByRole("button", { name: "Hogar" }));
 
     // El contador global y el encabezado de la letra muestran "1 palabra".
     expect((await screen.findAllByText("1 palabra")).length).toBeGreaterThan(0);

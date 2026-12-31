@@ -6,9 +6,10 @@
  * desmontara al escribir, el teclado se cerraría a mitad de la búsqueda.
  * Estilos solo con tokens de src/theme.ts.
  */
-import { Pressable, TextInput, View, StyleSheet } from "react-native";
+import { Pressable, TextInput, View, } from "react-native";
 import { Search, X } from "lucide-react-native";
 import { theme, type, radiusScale, spacing, minHit } from "../theme";
+import { crearEstilos } from "../estilos";
 import { ThemedText } from "./ui";
 
 export interface SearchFieldProps {
@@ -78,7 +79,7 @@ export function SearchField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   field: {
     flex: 1,
@@ -101,4 +102,4 @@ const styles = StyleSheet.create({
   cancel: { minHeight: minHit, justifyContent: "center" },
   cancelText: { color: theme.primary },
   cancelTextOnPhoto: { color: theme.onTint },
-});
+}));

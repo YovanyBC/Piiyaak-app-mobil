@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Image, Pressable, TextInput, View, StyleSheet } from "react-native";
+import { FlatList, Image, Pressable, TextInput, View, } from "react-native";
 import { useRouter } from "expo-router";
 import { GraduationCap, RefreshCw, ArrowRight, Search, X } from "lucide-react-native";
 import { useDb } from "../../db-context";
@@ -11,6 +11,7 @@ import { toAbsoluteUrl } from "../../api";
 import { EmptyState } from "../../components/empty-state";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
 import { theme, fonts, spacing, radiusScale, type, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import type { CourseRow } from "../../db/course-types";
 import { ConvocatoriaUdea } from "../../components/convocatoria-udea";
 
@@ -559,7 +560,7 @@ export default function Cursos() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   list: { flex: 1 },
   listContent: {
     gap: spacing.sm,
@@ -701,6 +702,6 @@ const styles = StyleSheet.create({
   },
   progressFill: {
     height: "100%",
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
   },
-});
+}));

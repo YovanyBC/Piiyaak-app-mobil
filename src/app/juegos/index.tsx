@@ -6,18 +6,19 @@
  * por qué). Los emojis se reemplazan 1:1 por íconos lucide.
  */
 import { useEffect, useState } from "react";
-import { ScrollView, View, StyleSheet } from "react-native";
+import { ScrollView, View, } from "react-native";
 import { ArrowRight, Brain, Headphones, Images, Link2, ListChecks, PencilLine, Puzzle, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { MIN_AUDIO_WORDS } from "../../lib/game-constants";
 import { theme, type, fonts, spacing, radiusScale } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Chip } from "../../components/ui";
 
 /** Juegos del diccionario: ícono lucide + ruta bajo /juegos/[id]. */
 const GAMES = [
   { id: "familia", title: "La familia", desc: "¿Cómo llamas a tu hermano, a tu tía o a tu abuela? Tres juegos de parentesco", icon: Users },
-  { id: "flashcards", title: "Flashcards", desc: "Opción múltiple ES ↔ Nasa Yuwe", icon: ListChecks },
+  { id: "flashcards", title: "Tarjetas", desc: "Elige la traducción correcta (español ↔ Nasa Yuwe)", icon: ListChecks },
   { id: "relacionar", title: "Relaciona", desc: "Une cada palabra en español con su pareja en Nasa Yuwe", icon: Link2 },
   { id: "completar", title: "Completar", desc: "Completa la traducción", icon: PencilLine },
   { id: "ordena", title: "Ordena", desc: "Ordena las fichas de la palabra", icon: Puzzle },
@@ -125,7 +126,7 @@ export default function JuegosHub() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   list: { flex: 1 },
   content: {
     gap: spacing.md,
@@ -168,4 +169,4 @@ const styles = StyleSheet.create({
     color: theme.muted,
   },
   pending: { color: theme.muted },
-});
+}));

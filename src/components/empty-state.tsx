@@ -1,6 +1,7 @@
-import { Text, View, StyleSheet } from "react-native";
+import { Text, View, } from "react-native";
 import type { ReactNode } from "react";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 
 export interface EmptyStateProps {
   message: string;
@@ -23,9 +24,9 @@ export function EmptyState({ message, icon, tone = "default" }: EmptyStateProps)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32 },
   icon: { fontSize: 32, marginBottom: 8 },
   message: { color: theme.muted, textAlign: "center", fontSize: 15, lineHeight: 22 },
   onPhoto: { color: theme.onTint },
-});
+}));

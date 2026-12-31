@@ -10,6 +10,7 @@
 import { Pressable, View, Text, StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { theme, fonts, radiusScale, spacing, type, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 
 export type ChipTone = "neutral" | "success" | "accent";
 
@@ -25,12 +26,12 @@ export interface ChipProps {
 
 /** Color del texto por tono (el fondo vive en el StyleSheet). */
 const FOREGROUND: Record<ChipTone, string> = {
-  neutral: theme.muted,
-  success: theme.success,
-  accent: theme.montanaDeep,
+  get neutral() { return theme.muted; },
+  get success() { return theme.success; },
+  get accent() { return "#0e2a22"; }, // siempre oscuro: va sobre amarillo en los dos modos
 };
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   base: {
     alignSelf: "flex-start",
     borderRadius: radiusScale.full,
@@ -45,7 +46,7 @@ const styles = StyleSheet.create({
   success: { backgroundColor: theme.successSoft },
   accent: { backgroundColor: theme.amarilloTierra },
   selected: {
-    backgroundColor: theme.primary,
+    backgroundColor: theme.montana,
     borderColor: theme.primary,
   },
   tappable: {
@@ -58,7 +59,7 @@ const styles = StyleSheet.create({
     ...type.caption,
     fontFamily: fonts.sansMedium,
   },
-});
+}));
 
 export function Chip({
   label,

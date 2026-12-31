@@ -1,7 +1,8 @@
 /** Lista de relatos en Nasa Yuwe con su traducción. */
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { theme, spacing, radiusScale } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card } from "../../components/ui";
 import { useRelatos } from "../../components/usar-relatos";
 
@@ -40,10 +41,10 @@ export default function Relatos() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   fila: { flexDirection: "row", gap: spacing.mid, alignItems: "center" },
   portada: { width: 88, height: 88, borderRadius: radiusScale.sm, backgroundColor: theme.border },
   texto: { flex: 1, gap: 2 },
-});
+}));

@@ -94,6 +94,23 @@ describe("Ficha (pantalla)", () => {
     expect(screen.getByText("hogar")).toBeTruthy();
   });
 
+  it("al pasar a otra palabra no muestra la anterior mientras carga", async () => {
+    const store = new MemoryWordStore();
+    await store.upsertWords([
+      makeWord({ id: "w1", spanish: "casa", nasaYuwe: "tsa", category: "hogar" }),
+      makeWord({ id: "w2", spanish: "agua", nasaYuwe: "yu", category: "agua" }),
+    ]);
+    setDbDouble({ store });
+    const { rerender } = render(<Ficha />);
+    await screen.findByText("casa");
+
+    mockParams.id = "w2";
+    rerender(<Ficha />);
+    expect(screen.queryByText("casa")).toBeNull();
+    expect(screen.getByText("Cargando ficha...")).toBeTruthy();
+    expect(await screen.findByText("yu")).toBeTruthy();
+  });
+
   it("registra la visita en el historial al abrir la ficha", async () => {
     const store = new MemoryWordStore();
     await store.upsertWords([makeWord({ id: "w1", spanish: "casa", nasaYuwe: "tsa", category: "hogar" })]);

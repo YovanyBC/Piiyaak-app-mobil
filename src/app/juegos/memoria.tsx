@@ -1,9 +1,10 @@
 /** Memoria: voltea dos cartas y encuentra cada palabra con su traducción. */
 import { useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { RefreshCw } from "lucide-react-native";
 import { useDb } from "../../db-context";
 import { theme, fonts, spacing, radiusScale } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Button, Chip } from "../../components/ui";
 import { pickGameWords } from "../../lib/game-words";
 import { shuffle } from "../../lib/game-random";
@@ -104,7 +105,7 @@ export default function Memoria() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   estado: { flexDirection: "row", gap: spacing.md, alignItems: "center", flexWrap: "wrap" },
@@ -121,6 +122,6 @@ const styles = StyleSheet.create({
   cartaAbierta: { backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border },
   cartaHecha: { backgroundColor: theme.successSoft, borderColor: theme.success },
   cartaTexto: { textAlign: "center", fontFamily: fonts.sansMedium, fontSize: 15, lineHeight: 20, color: theme.text },
-  nasa: { fontFamily: fonts.serifSemibold, color: theme.montana },
+  nasa: { fontFamily: fonts.serifSemibold, color: theme.primary },
   dorso: { fontFamily: fonts.serifBold, fontSize: 28, lineHeight: 34, color: theme.amarilloTierra },
-});
+}));

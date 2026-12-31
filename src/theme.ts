@@ -10,7 +10,7 @@
  * importan desde acá y jamás escriben hex literales (nudge óptico local se
  * anota con comentario).
  */
-export const theme = {
+const claro = {
   // — Territorio Piiyaak (nombres de la web) —
   montana: "#173f35", // primario (bg green header, acentos ancla)
   montanaDeep: "#0e2a22", // hover / anclas profundas
@@ -38,6 +38,51 @@ export const theme = {
   // rounded-xl de las syntax cards de la web
   radius: 12,
 } as const;
+
+/** Las mismas señales sobre fondo oscuro (paleta oscura de la web). */
+const oscuro: Paleta = {
+  montana: "#235a4b", // fondos de botón y encabezado: el texto encima va en blanco
+  montanaDeep: "#0b1713",
+  territorio: "#3f6f5a",
+  amarilloTierra: "#d7ae55",
+  terracota: "#dd9470",
+  crema: "#21392f", // superficie suave dentro de una tarjeta
+
+  background: "#0f1d19",
+  card: "#18302a",
+  text: "#ece5d6",
+  muted: "#b5ae9e",
+  border: "#2f4a41",
+  onTint: "#ffffff",
+
+  success: "#86c29a",
+  successSoft: "#1d4030",
+  danger: "#f58a8a",
+  dangerSoft: "#4a2020",
+
+  primary: "#e3c073", // texto e íconos de acento (en claro: verde montaña)
+  radius: 12,
+};
+
+export type Modo = "claro" | "oscuro";
+type Paleta = { [K in keyof typeof claro]: (typeof claro)[K] extends number ? number : string };
+const PALETAS: Record<Modo, Paleta> = { claro, oscuro };
+let modo: Modo = "claro";
+export const modoActual = (): Modo => modo;
+/** Lo usa modo-color.ts; las pantallas no lo llaman. */
+export const fijarModo = (m: Modo): void => {
+  modo = m;
+};
+
+/**
+ * Colores del modo actual. Se leen al pintar: no guardarlos en constantes de
+ * módulo ni en `StyleSheet.create` (usar `crearEstilos` de src/estilos.ts).
+ * `montana` es para FONDOS con texto blanco; `primary`, para TEXTO e íconos.
+ */
+export const theme = Object.defineProperties(
+  {},
+  Object.fromEntries((Object.keys(claro) as (keyof Paleta)[]).map((k) => [k, { enumerable: true, get: () => PALETAS[modo][k] }]))
+) as Readonly<Paleta>;
 
 /** Escala de radios (tokens Tailwind de la web). */
 export const radiusScale = {
@@ -77,15 +122,15 @@ export const fonts = {
  * debajo). Pantallas usan variantes, no fontSizes crudos (expo-design-system).
  */
 export const type = {
-  display: { fontSize: 34, lineHeight: 40, fontFamily: fonts.serifBold, color: theme.text },
-  title: { fontSize: 22, lineHeight: 28, fontFamily: fonts.serifSemibold, color: theme.text },
-  heading: { fontSize: 20, lineHeight: 26, fontFamily: fonts.serifSemibold, color: theme.text },
-  word: { fontSize: 28, lineHeight: 34, fontFamily: fonts.serif, color: theme.montana },
-  body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sans, color: theme.text },
-  bodyMedium: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sansMedium, color: theme.text },
-  bodyStrong: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sansSemibold, color: theme.text },
-  label: { fontSize: 14, lineHeight: 20, fontFamily: fonts.sansMedium, color: theme.text },
-  caption: { fontSize: 12, lineHeight: 16, fontFamily: fonts.sans, color: theme.muted },
+  display: { fontSize: 34, lineHeight: 40, fontFamily: fonts.serifBold, get color() { return theme.text; } },
+  title: { fontSize: 22, lineHeight: 28, fontFamily: fonts.serifSemibold, get color() { return theme.text; } },
+  heading: { fontSize: 20, lineHeight: 26, fontFamily: fonts.serifSemibold, get color() { return theme.text; } },
+  word: { fontSize: 28, lineHeight: 34, fontFamily: fonts.serif, get color() { return theme.primary; } },
+  body: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sans, get color() { return theme.text; } },
+  bodyMedium: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sansMedium, get color() { return theme.text; } },
+  bodyStrong: { fontSize: 16, lineHeight: 24, fontFamily: fonts.sansSemibold, get color() { return theme.text; } },
+  label: { fontSize: 14, lineHeight: 20, fontFamily: fonts.sansMedium, get color() { return theme.text; } },
+  caption: { fontSize: 12, lineHeight: 16, fontFamily: fonts.sans, get color() { return theme.muted; } },
 } as const satisfies Record<string, { fontSize: number; lineHeight: number; fontFamily: string; color: string }>;
 
 /** Contrato motion Fase 2.5: una sola curva de proa, pct micro ≤350ms. */

@@ -4,29 +4,26 @@
  * app; solo la lista de verbos se descarga (y queda guardada).
  */
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useDb } from "../db-context";
 import { theme, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card, Chip } from "../components/ui";
 import { verbos as cargarVerbos, type VerboWeb } from "../contenido-web";
 import { armar } from "../gramatica/armar";
+import { ASPECTOS_KWE, PERSONAS_KWE, TIEMPOS_KWE, type Aspecto, type Persona, type Tiempo } from "../gramatica/verbos-kwe";
 
-
-const PERSONAS = [["1s", "yo"], ["2s", "tú"], ["3s", "él / ella"], ["1p", "nosotros"], ["2p", "ustedes"], ["3p", "ellos / ellas"]] as const;
-const TIEMPOS = [["", "presente"], ["D1", "hace poco"], ["D2", "hace un tiempo"], ["D3", "hace mucho"], ["FUT", "futuro"]] as const;
 const MODOS = [["", "decir algo"], ["IMP", "orden"], ["PROH", "prohibir"], ["EXH", "invitar"]] as const;
-const PIEZA: Record<string, string> = {
-  RAÍZ: "raíz", "IMP+RAÍZ": "orden + raíz", NEG: "negación", VOL: "querer", IMP: "orden", PROH: "prohibición", EXH: "invitación",
-  FUT: "futuro", D1: "pasado cercano", D2: "pasado", D3: "pasado lejano", FACT: "hacer que", NOM: "el que / lo que",
-};
-const nombrePieza = (g: string) => PIEZA[g] ?? (/^(1S|2S|3S|1P|2P|3P)/.test(g) ? "persona" : g);
+const URL_REGLAS = "https://piiyaak.com/gramatica/verbos";
 
 export default function Formar() {
   const { store } = useDb();
   const [verbos, setVerbos] = useState<VerboWeb[] | null>(null);
   const [verboId, setVerboId] = useState("");
-  const [persona, setPersona] = useState("3s");
-  const [tiempo, setTiempo] = useState("");
+  const [persona, setPersona] = useState<Persona>("3s");
+  const [aspecto, setAspecto] = useState<Aspecto>("CUMPLIDA");
+  const [tiempo, setTiempo] = useState<Tiempo>("");
+  const [pues, setPues] = useState(false);
   const [modo, setModo] = useState("");
   const [neg, setNeg] = useState(false);
   const [querer, setQuerer] = useState(false);
@@ -45,7 +42,12 @@ export default function Formar() {
   }, [store]);
 
   const verbo = verbos?.find((v) => v.id === verboId);
-  const res = useMemo(() => (verbo ? armar(verbo, { persona, tiempo, modo, neg, querer }) : null), [verbo, persona, tiempo, modo, neg, querer]);
+  const desc = verbo?.claseVerbo === "DESCRIPTIVO";
+  const conTiempo = !querer && aspecto === "CUMPLIDA";
+  const res = useMemo(
+    () => (verbo ? armar(verbo, { persona, aspecto, tiempo, modo, neg, querer, pues }) : null),
+    [verbo, persona, aspecto, tiempo, modo, neg, querer, pues]
+  );
 
   return (
     <Screen>
@@ -74,36 +76,51 @@ export default function Formar() {
               <>
                 <ThemedText variant="bodyMedium">¿Quién?</ThemedText>
                 <View style={styles.chips}>
-                  {PERSONAS.map(([k, n]) => (
+                  {PERSONAS_KWE.map(([k, n]) => (
                     <Chip key={k} label={n} selected={persona === k} onPress={() => setPersona(k)} />
                   ))}
                 </View>
-                <ThemedText variant="bodyMedium">¿Cuándo?</ThemedText>
-                <View style={styles.chips}>
-                  {TIEMPOS.map(([k, n]) => (
-                    <Chip key={k} label={n} selected={tiempo === k} onPress={() => setTiempo(k)} />
-                  ))}
-                </View>
+                {!querer ? (
+                  <>
+                    <ThemedText variant="bodyMedium">¿Cómo ocurre?</ThemedText>
+                    <View style={styles.chips}>
+                      {ASPECTOS_KWE.map(([k, n]) => (
+                        <Chip key={k} label={k === "CUMPLIDA" && desc ? "ahora (descriptivo)" : n} selected={aspecto === k} onPress={() => setAspecto(k)} />
+                      ))}
+                    </View>
+                  </>
+                ) : null}
+                {conTiempo ? (
+                  <>
+                    <ThemedText variant="bodyMedium">¿Cuándo?</ThemedText>
+                    <View style={styles.chips}>
+                      {TIEMPOS_KWE.map(([k, n]) => (
+                        <Chip key={k || "ahora"} label={n} selected={tiempo === k} onPress={() => setTiempo(k)} />
+                      ))}
+                    </View>
+                  </>
+                ) : null}
                 <View style={styles.chips}>
                   <Chip label="Negación (no)" selected={neg} onPress={() => setNeg((x) => !x)} />
-                  <Chip label="Querer (-wẽ)" selected={querer} onPress={() => setQuerer((x) => !x)} />
+                  <Chip label="Querer (-wẽe)" selected={querer} onPress={() => setQuerer((x) => !x)} />
+                  <Chip label="Pues (-tx)" selected={pues} onPress={() => setPues((x) => !x)} />
                 </View>
               </>
             ) : null}
           </Card>
         ) : null}
-        {res ? (
+        {res && !res.forma && res.avisos.length ? <ThemedText variant="body" style={styles.aviso}>{res.avisos.join(" ")}</ThemedText> : null}
+        {res && res.forma ? (
           <Card style={styles.resultado}>
             <ThemedText variant="word" style={styles.palabra} accessibilityLanguage="pbb" selectable>
               {res.forma}
             </ThemedText>
             <View style={styles.chips}>
-              {res.morfemas
-                .filter((m) => m.f && m.f !== "ø")
+              {res.piezas
                 .map((m, i) => (
                   <View key={i} style={styles.pieza}>
                     <ThemedText variant="bodyMedium">{m.f}</ThemedText>
-                    <ThemedText variant="body" style={styles.pie}>{nombrePieza(m.g)}</ThemedText>
+                    <ThemedText variant="body" style={styles.pie}>{m.g}</ThemedText>
                   </View>
                 ))}
             </View>
@@ -115,12 +132,15 @@ export default function Formar() {
             {res.avisos.length ? <ThemedText variant="body" style={styles.aviso}>{res.avisos.join(" ")}</ThemedText> : null}
           </Card>
         ) : null}
+        <ThemedText variant="body" style={styles.enlace} onPress={() => void Linking.openURL(URL_REGLAS)} accessibilityRole="link">
+          {"Cómo se forman los verbos en Kwẽe Zi'j →"}
+        </ThemedText>
       </ScrollView>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   content: { gap: spacing.md, padding: spacing.md, paddingBottom: spacing.xl },
   muted: { color: theme.muted },
   pie: { color: theme.muted, fontSize: 12 },
@@ -129,5 +149,6 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
   resultado: { gap: spacing.xs, backgroundColor: theme.crema },
   palabra: { color: theme.primary },
+  enlace: { color: theme.primary, textDecorationLine: "underline" },
   pieza: { backgroundColor: theme.card, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, alignItems: "center" },
-});
+}));

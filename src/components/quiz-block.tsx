@@ -8,9 +8,10 @@
  * señal (verde = acierto, rojo = error) y sale de los tokens del tema.
  */
 import { useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { CheckCircle2, RotateCcw, XCircle } from "lucide-react-native";
 import { theme, spacing, radiusScale, minHit } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Button, ThemedText } from "./ui";
 
 export interface QuizOption {
@@ -157,7 +158,7 @@ export function QuizBlock({ questions, passScore, onAprobado }: QuizBlockProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   wrap: { gap: spacing.md },
   question: { gap: spacing.sm },
   prompt: { color: theme.text },
@@ -184,4 +185,4 @@ const styles = StyleSheet.create({
   result: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
   resultOk: { color: theme.success },
   resultBad: { color: theme.danger },
-});
+}));

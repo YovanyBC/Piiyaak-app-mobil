@@ -4,17 +4,22 @@ import {
   FlatList,
   Image,
   View,
-  StyleSheet,
-} from "react-native";
-import { BookOpen } from "lucide-react-native";
-import { theme, type, radiusScale, spacing } from "../theme";
+  } from "react-native";
+import { theme, type, radiusScale, spacing, fonts } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Card, Chip, ThemedText } from "./ui";
-import { resolveBundledIllustrationUri } from "../illustrations";
+import { resolveIllustrationUri } from "../illustrations";
 import type { WordRow } from "../db/types";
 
 export interface SuggestedWordsCarouselProps {
   words: WordRow[];
   onPressWord: (id: string) => void;
+}
+
+/** Primera letra (con su tilde o virgulilla) para las palabras sin ilustración. */
+export function inicial(palabra: string): string {
+  const letras = [...(palabra ?? "").normalize("NFC").replace(/^[^\p{L}]+/u, "")]
+  return (letras[0] ?? "?").toLocaleUpperCase("es")
 }
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
@@ -26,6 +31,7 @@ export function SuggestedWordsCarousel({
 }: SuggestedWordsCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [illustrations, setIllustrations] = useState<Record<string, string | null>>({});
+  const [fallidas, setFallidas] = useState<Record<string, true>>({});
 
   useEffect(() => {
     let alive = true;
@@ -37,8 +43,16 @@ export function SuggestedWordsCarousel({
             next[w.id] = null;
             return;
           }
-          const uri = await resolveBundledIllustrationUri(w.illustrationUrl);
-          next[w.id] = uri;
+          // Paquete del APK, caché descargada o, si no, la imagen en internet.
+          try {
+            next[w.id] = await resolveIllustrationUri({
+              id: w.id,
+              illustrationUrl: w.illustrationUrl,
+              illustrationSha256: w.illustrationSha256 ?? null,
+            });
+          } catch {
+            next[w.id] = w.illustrationUrl;
+          }
         })
       );
       if (alive) setIllustrations(next);
@@ -67,7 +81,7 @@ export function SuggestedWordsCarousel({
         }}
         renderItem={({ item }) => {
           const uri = illustrations[item.id];
-          const hasImage = !!uri;
+          const hasImage = !!uri && !fallidas[item.id];
           return (
             <View style={[styles.item, { width: ITEM_WIDTH }]}>
               <Card
@@ -82,10 +96,12 @@ export function SuggestedWordsCarousel({
                       style={styles.image}
                       resizeMode="cover"
                       accessibilityLabel={item.spanish}
+                      onError={() => setFallidas((f) => ({ ...f, [item.id]: true }))}
                     />
                   ) : (
-                    <View style={styles.placeholder}>
-                      <BookOpen size={32} color={theme.muted} />
+                    // Sin ilustración: la primera letra de la palabra, como en la web.
+                    <View style={styles.placeholder} testID="sugerida-sin-ilustracion">
+                      <ThemedText style={styles.inicial}>{inicial(item.nasaYuwe)}</ThemedText>
                     </View>
                   )}
                 </View>
@@ -115,7 +131,7 @@ export function SuggestedWordsCarousel({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   container: { gap: spacing.sm },
   listContent: { paddingHorizontal: spacing.xs },
   item: { marginRight: spacing.md },
@@ -131,7 +147,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   image: { width: "100%", height: "100%" },
-  placeholder: { justifyContent: "center", alignItems: "center" },
+  placeholder: { flex: 1, width: "100%", justifyContent: "center", alignItems: "center", backgroundColor: theme.crema },
+  inicial: { fontFamily: fonts.serifSemibold, fontSize: 64, lineHeight: 76, color: theme.primary },
   nasaYuwe: { ...type.word, fontSize: 24, lineHeight: 30 },
   spanish: { color: theme.muted },
   dots: {
@@ -144,10 +161,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: radiusScale.full,
-    backgroundColor: theme.border,
+    backgroundColor: "rgba(255, 255, 255, 0.7)",
   },
   dotActive: {
     width: 16,
-    backgroundColor: theme.primary,
+    backgroundColor: theme.amarilloTierra,
   },
-});
+}));

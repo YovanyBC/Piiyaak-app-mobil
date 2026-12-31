@@ -1,8 +1,9 @@
-import { FlatList, RefreshControl, Text, TouchableOpacity, View, StyleSheet } from "react-native";
+import { FlatList, RefreshControl, Text, TouchableOpacity, View, } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useDb } from "../db-context";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 import { EmptyState } from "../components/empty-state";
 
 export default function Historial() {
@@ -52,11 +53,11 @@ export default function Historial() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: { flex: 1, backgroundColor: theme.background, padding: 16 },
   clearBtn: { alignSelf: "flex-end", marginBottom: 8 },
   clearText: { color: theme.danger, fontSize: 14 },
   row: { backgroundColor: theme.card, borderRadius: theme.radius, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: theme.border },
   es: { fontSize: 17, fontWeight: "600" },
   ny: { fontSize: 15, color: theme.primary },
-});
+}));

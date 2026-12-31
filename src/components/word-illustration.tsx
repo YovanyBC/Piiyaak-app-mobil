@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Image, Text, View, StyleSheet } from "react-native";
+import { Image, Text, View, } from "react-native";
 import { theme } from "../theme";
+import { crearEstilos } from "../estilos";
 
 export interface WordIllustrationProps {
   url?: string | null;
@@ -33,7 +34,7 @@ export function WordIllustration({ url, alt }: WordIllustrationProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   box: {
     width: "100%",
     aspectRatio: 1,
@@ -53,4 +54,4 @@ const styles = StyleSheet.create({
     color: theme.muted,
     fontSize: 14,
   },
-});
+}));

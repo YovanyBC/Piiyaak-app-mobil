@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Text, TouchableOpacity, View, StyleSheet, ScrollView } from "react-native";
+import { Text, TouchableOpacity, View, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { theme } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { pickGameWords } from "../../lib/game-words";
 import { buildRound } from "../../lib/game-questions";
 import { stringSimilarity } from "../../lib/string-similarity";
@@ -121,7 +122,7 @@ export default function Flashcards() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   root: { flex: 1, backgroundColor: theme.background, padding: 16 },
   title: { fontSize: 24, fontWeight: "bold", textAlign: "center", color: theme.primary, marginBottom: 8 },
   content: { gap: 8 },
@@ -130,10 +131,10 @@ const styles = StyleSheet.create({
   titleWord: { fontSize: 24, fontWeight: "bold", textAlign: "center", color: theme.primary, marginBottom: 12 },
   option: { padding: 14, borderRadius: theme.radius, borderWidth: 1, borderColor: theme.border, marginBottom: 8 },
   optionText: { fontSize: 16 },
-  btn: { backgroundColor: theme.primary, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 8 },
+  btn: { backgroundColor: theme.montana, borderRadius: theme.radius, padding: 14, alignItems: "center", marginTop: 8 },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
   link: { padding: 12, alignItems: "center" },
   linkText: { color: theme.primary, fontSize: 15 },
   score: { fontSize: 24, textAlign: "center", marginVertical: 16 },
   muted: { color: theme.muted, textAlign: "center", marginTop: 32 },
-});
+}));

@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef } from "react";
-import { View, StyleSheet, useWindowDimensions } from "react-native";
+import { View, useWindowDimensions } from "react-native";
 import { Volume2 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../../db-context";
 import { theme, spacing, minHit } from "../../theme";
+import { crearEstilos } from "../../estilos";
 import { Screen, ThemedText, Card, Button } from "../../components/ui";
 import type { WordRow } from "../../db/types";
 import { createAudioPlayer } from "../../audio-player";
@@ -356,7 +357,7 @@ export default function Escucha() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   // Sin ScrollView: el contenido entra en pantalla y validar solo
   // rellena slots reservados → nunca aparece scroll.
   content: {
@@ -446,6 +447,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: { textAlign: "center" },
   cardNote: { textAlign: "center", color: theme.muted },
-  score: { textAlign: "center", color: theme.montana },
+  score: { textAlign: "center", color: theme.primary },
   muted: { color: theme.muted, textAlign: "center" },
-});
+}));

@@ -17,16 +17,18 @@
 import { useEffect, useState } from "react";
 import {
   FlatList,
+  Image,
+  ScrollView,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
   View,
-  StyleSheet,
-} from "react-native";
+  } from "react-native";
 import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap, Puzzle, Shapes, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { theme, fonts, type, spacing } from "../theme";
+import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card } from "../components/ui";
 import { useDb } from "../db-context";
 import { EmptyState } from "../components/empty-state";
@@ -52,10 +54,11 @@ const MODULES = [
   { title: "Sufijos y prefijos", icon: Shapes, href: "/piezas" },
 ] as const;
 
-/** Fondo fotográfico del home: tarjeta compuesta (blur-fill + nítida). */
+/** Fondo del home: verde montaña con el rombo de cuatro ventanas, como en la web. */
 const HOME_BACKGROUND = {
-  source: require("../../assets/images/encuentro-nasa-yuwe.jpg"),
+  source: require("../../assets/images/fondo-rombos.webp"),
 };
+const CHUMBE = require("../../assets/images/chumbe.webp");
 
 export default function Inicio() {
   const { store, ready, sync, lastSync, seedState, retrySeed, continueTextOnly, updateAvailable, acceptUpdate, dismissUpdate } = useDb();
@@ -138,6 +141,16 @@ export default function Inicio() {
         style={styles.avoider}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        {/* Franja de chumbe bajo el encabezado: decorativa. */}
+        <Image
+          testID="home-chumbe"
+          source={CHUMBE}
+          style={styles.chumbe}
+          resizeMode="cover"
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
         <View testID="search-header" style={styles.searchHeader}>
           <SearchField
             value={q}
@@ -170,9 +183,19 @@ export default function Inicio() {
             </ThemedText>
           </View>
         ) : null}
+        {/* Sin búsqueda, el inicio se desplaza: con letra grande los módulos no caben en la pantalla. */}
+        <ScrollView
+          testID="home-scroll"
+          style={[styles.homeScroll, searchMode ? styles.hidden : null]}
+          contentContainerStyle={styles.homeScrollContent}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.montana} colors={[theme.montana]} />
+          }
+        >
         <View
           testID="home-sugeridas"
-          style={[styles.homeBlock, searchMode ? styles.hidden : null]}
+          style={styles.homeBlock}
         >
           {suggested.length > 0 ? (
             <Reveal delay={0}>
@@ -190,14 +213,16 @@ export default function Inicio() {
         </View>
         <View
           testID="home-modulos"
-          style={[styles.homeBlock, searchMode ? styles.hidden : null]}
+          style={styles.homeBlock}
         >
           <Reveal delay={80}>
             <View style={styles.tiles}>
               {MODULES.map((modulo) => (
                 <Card key={modulo.href} onPress={() => router.push(modulo.href)} style={styles.tile}>
-                  <modulo.icon size={24} color={theme.primary} />
-                  <ThemedText variant="label">{modulo.title}</ThemedText>
+                  <modulo.icon size={26} color={theme.primary} />
+                  <ThemedText variant="label" style={styles.tileLabel} numberOfLines={2}>
+                    {modulo.title}
+                  </ThemedText>
                 </Card>
               ))}
             </View>
@@ -206,11 +231,12 @@ export default function Inicio() {
             <ConvocatoriaUdea />
           </Reveal>
         </View>
+        </ScrollView>
         <FlatList
           testID="lista-resultados"
           data={results}
           keyExtractor={(w) => w.id}
-          style={styles.list}
+          style={[styles.list, searchMode ? null : styles.hidden]}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
@@ -253,8 +279,9 @@ export default function Inicio() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = crearEstilos(() => ({
   avoider: { flex: 1 },
+  chumbe: { width: "100%", height: 20 },
   searchHeader: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
@@ -268,6 +295,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   hidden: { display: "none" },
+  homeScroll: { flex: 1 },
+  homeScrollContent: { paddingBottom: spacing.xl },
   wodLabel: { textTransform: "uppercase" },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {
@@ -277,6 +306,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.md,
   },
+  tileLabel: { textAlign: "center" },
   muted: { color: theme.muted, textAlign: "center" },
   onPhoto: { color: theme.onTint },
   list: { flex: 1 },
@@ -300,4 +330,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.serifSemibold,
   },
   rowNy: { ...type.body, color: theme.primary },
-});
+}));
