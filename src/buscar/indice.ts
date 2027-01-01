@@ -163,7 +163,7 @@ export async function buscarTodo(store: Almacen, indice: Indice | null, q: strin
 
 export const NOMBRE_COINCIDENCIA: Record<Coincidencia["tipo"], string> = {
   forma: "Forma de esta palabra",
-  conjugacion: "Conjugación",
+  conjugacion: "Conjugación de Kwẽe Zi'j",
   ejemplo: "Ejemplo de uso",
   contexto: "Contexto cultural",
   escritura: "Otra escritura",

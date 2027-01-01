@@ -98,7 +98,7 @@ export function SuggestedWordsCarousel({
                     <Image
                       source={{ uri: uri as string }}
                       style={styles.image}
-                      resizeMode="cover"
+                      resizeMode="contain"
                       accessibilityLabel={item.spanish}
                       onError={() => setFallidas((f) => ({ ...f, [item.id]: true }))}
                     />

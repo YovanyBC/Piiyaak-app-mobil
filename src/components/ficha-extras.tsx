@@ -170,11 +170,14 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
     };
   }, [kv, fichaId]);
   if (formas.length === 0 && grupos.length === 0) return null;
+  // Estas formas no cambian con «Mi territorio»: se dice de dónde son.
+  const sitios = [...new Set(formas.map((f) => f.territorio))];
+  const deUnSitio = sitios.length === 1 ? sitios[0] : null;
   const visibles = todas ? formas : formas.slice(0, 4);
   const grupo = grupos.find((g) => g.id === elegido) ?? grupos[0];
   return (
     <Card>
-      {formas.length > 0 ? <ThemedText variant="bodyMedium">Formas de la palabra</ThemedText> : null}
+      {formas.length > 0 ? <ThemedText variant="bodyMedium">{`Formas de la palabra${deUnSitio ? ` en ${deUnSitio}` : ""}`}</ThemedText> : null}
       {visibles.map((f) => (
         <View key={f.id} style={styles.forma}>
           <ThemedText variant="body">
@@ -195,18 +198,14 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
       ) : null}
       {grupo ? (
         <>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: verConj }}
-            onPress={() => setVerConj((v) => !v)}
-            hitSlop={8}
-            style={formas.length > 0 ? styles.separado : undefined}
-          >
-            <ThemedText variant="bodyMedium">Conjugaciones {verConj ? "▲" : "▼"}</ThemedText>
-          </Pressable>
+          <View style={[styles.cabeza, formas.length > 0 ? styles.separado : null]}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verConj }} onPress={() => setVerConj((v) => !v)} hitSlop={8}>
+              <ThemedText variant="bodyMedium">{`Conjugaciones en Kwẽe Zi'j ${verConj ? "▲" : "▼"}`}</ThemedText>
+            </Pressable>
+            {verConj ? <SelloIcono validado={false} /> : null}
+          </View>
           {verConj ? (
             <>
-              <SelloIcono validado={false} />
               <View style={styles.tiempos}>
                 {grupos.map((g) => (
                   <Chip key={g.id} label={NOMBRE_CORTO[g.id] ?? g.nombre} selected={g.id === grupo.id} onPress={() => setElegido(g.id)} />
@@ -231,6 +230,7 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
 const styles = crearEstilos(() => ({
   ejemplo: { gap: 2, marginTop: spacing.sm, paddingLeft: spacing.sm, borderLeftWidth: 2, borderLeftColor: theme.terracota },
   forma: { marginTop: spacing.xs },
+  cabeza: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   separado: { marginTop: spacing.md },
   tiempos: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: spacing.xs },
   muted: { color: theme.muted },
