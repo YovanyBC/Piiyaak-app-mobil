@@ -43,7 +43,7 @@ import { SearchField } from "../components/search-field";
 import type { WordRow } from "../db/types";
 import { loadSuggestedWords } from "../db/suggested-words";
 import { SuggestedWordsCarousel } from "../components/suggested-words-carousel";
-import { ConvocatoriaUdea } from "../components/convocatoria-udea";
+import { VentanaConvocatoria } from "../components/convocatoria-udea";
 
 /** Módulos del home: ícono lucide + ruta del Tab correspondiente. */
 const MODULES = [
@@ -235,9 +235,6 @@ export default function Inicio() {
               ))}
             </View>
           </Reveal>
-          <Reveal delay={120}>
-            <ConvocatoriaUdea />
-          </Reveal>
         </View>
         </ScrollView>
         </View>
@@ -280,6 +277,7 @@ export default function Inicio() {
         />
         </View>
       </KeyboardAvoidingView>
+      <VentanaConvocatoria kv={store} activa={ready && !seedState && !searchMode} />
     </Screen>
   );
 }
