@@ -15,6 +15,7 @@ import { BookOpen, Volume2, Pause } from "lucide-react-native";
 import { createAudioPlayer, type AudioPlayer } from "../audio-player";
 import { resolveAudioUri } from "../audio";
 import { useDb } from "../db-context";
+import { useFormaTerritorio } from "../buscar/indice";
 import { EmptyState } from "../components/empty-state";
 import { theme, fonts, spacing, radiusScale, type } from "../theme";
 import { crearEstilos } from "../estilos";
@@ -35,6 +36,7 @@ const letterOf = (spanish: string): string => {
 
 export default function Explorar() {
   const { store, sync } = useDb();
+  const forma = useFormaTerritorio(store);
   const router = useRouter();
   const [words, setWords] = useState<WordRow[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -47,7 +49,8 @@ export default function Explorar() {
   const [sonando, setSonando] = useState<string | null>(null);
   useEffect(() => () => void playerRef.current?.unload().catch(() => {}), []);
   const reproducir = async (w: WordRow) => {
-    if (!w.audioUrl) return;
+    const { audioUrl } = forma(w);
+    if (!audioUrl) return;
     if (!playerRef.current) playerRef.current = createAudioPlayer();
     const p = playerRef.current;
     await p.unload().catch(() => {});
@@ -57,7 +60,7 @@ export default function Explorar() {
     }
     try {
       setSonando(w.id);
-      const uri = await resolveAudioUri({ id: w.id, audioUrl: w.audioUrl });
+      const uri = await resolveAudioUri({ id: audioUrl === w.audioUrl ? w.id : `${w.id}-t`, audioUrl });
       await p.load(uri, () => setSonando((s) => (s === w.id ? null : s)));
       await p.play();
     } catch {
@@ -199,6 +202,7 @@ export default function Explorar() {
           />
         }
         renderItem={({ item, index }) => {
+          const vista = forma(item);
           const letter = letterOf(item.spanish);
           const prev = index > 0 ? words[index - 1] : undefined;
           const showHeader = !prev || letterOf(prev.spanish) !== letter;
@@ -231,15 +235,16 @@ export default function Explorar() {
                         —
                       </ThemedText>
                       <ThemedText variant="body" style={styles.nasaYuwe}>
-                        {item.nasaYuwe}
+                        {vista.forma}
                       </ThemedText>
+                      {vista.deOtro ? <ThemedText variant="caption">{vista.deOtro}</ThemedText> : null}
                     </View>
                     {item.category ? <Chip label={nombreCategoria(item.category)} tone="accent" /> : null}
                   </View>
-                  {item.audioUrl ? (
+                  {vista.audioUrl ? (
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel={`${sonando === item.id ? "Detener" : "Escuchar"} ${item.nasaYuwe}`}
+                      accessibilityLabel={`${sonando === item.id ? "Detener" : "Escuchar"} ${vista.forma}`}
                       hitSlop={10}
                       onPress={() => void reproducir(item)}
                       style={styles.audioBtn}

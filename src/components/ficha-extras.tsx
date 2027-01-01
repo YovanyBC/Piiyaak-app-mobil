@@ -8,9 +8,10 @@ import { Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { theme, spacing } from "../theme";
 import { crearEstilos } from "../estilos";
-import { Card, ThemedText } from "./ui";
+import { Card, Chip, ThemedText } from "./ui";
+import { SelloIcono } from "./sello-icono";
 import type { KV } from "../contenido-remoto";
-import { ejemplosDeFicha, formasDeFicha, type EjemploWeb, type FormaWeb } from "../contenido-web";
+import { ejemplosDeFicha, formasYConjugaciones, type EjemploWeb, type FormaWeb, type GrupoConjugacionWeb } from "../contenido-web";
 import { parseEjemplos } from "../ejemplos";
 import { explicarPieza } from "../ejemplos-piezas";
 import { BotonCopiar } from "./boton-copiar";
@@ -59,7 +60,7 @@ export function EjemplosFicha({
                   {e.adaptado.lenta}
                 </ThemedText>
                 <ThemedText variant="body" style={styles.pie}>
-                  Adaptado automáticamente para {e.adaptado.territorio} desde {e.territorio ?? "Kwẽe Zi'j"}, por confirmar. Original:
+                  Adaptado a {e.adaptado.territorio}. En {e.territorio ?? "Kwẽe Zi'j"}:
                 </ThemedText>
               </>
             ) : null}
@@ -110,10 +111,7 @@ export function EjemplosFicha({
               </ThemedText>
             ) : null}
             <ThemedText variant="body">{e.es}</ThemedText>
-            <ThemedText variant="body" style={styles.pie}>
-              {e.etiqueta}
-              {e.territorio ? ` · ${e.territorio}` : ""}
-            </ThemedText>
+            <SelloIcono validado={e.estado === "VALIDADO"} territorio={e.territorio} cosa="Ejemplo" />
           </View>
         );
       })}
@@ -134,21 +132,52 @@ export function EjemplosFicha({
   );
 }
 
+/** Nombres cortos para los botones de tiempo (como en la web). */
+const NOMBRE_CORTO: Record<string, string> = {
+  cumplida: "Acaba de…",
+  presente: "Presente",
+  proceso: "En proceso",
+  posicion: "En la posición",
+  costumbre: "Costumbre",
+  reciente: "Pasado reciente",
+  lejano: "Pasado lejano",
+  pasado: "Pasado",
+  negacion: "No",
+  querer: "Quiere…",
+  invitacion: "Invitación",
+};
+/** El botón ya dice el tiempo: no se repite en cada línea. */
+const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre)\)$/, ")").replace(/ \(\)$/, "");
+
 export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId: string; verForma: (t: string) => string }) {
   const [formas, setFormas] = useState<FormaWeb[]>([]);
+  const [grupos, setGrupos] = useState<GrupoConjugacionWeb[]>([]);
   const [todas, setTodas] = useState(false);
+  const [verConj, setVerConj] = useState(false);
+  const [elegido, setElegido] = useState<string | null>(null);
   useEffect(() => {
     let vivo = true;
-    if (kv) void formasDeFicha(kv, fichaId).then((f) => vivo && setFormas(f)).catch(() => undefined);
+    if (kv)
+      void formasYConjugaciones(kv, fichaId)
+        .then((d) => {
+          if (!vivo) return;
+          setFormas(d.formas);
+          setGrupos(d.conjugaciones);
+        })
+        .catch(() => undefined);
     return () => {
       vivo = false;
     };
   }, [kv, fichaId]);
-  if (formas.length === 0) return null;
-  const visibles = todas ? formas : formas.slice(0, 6);
+  if (formas.length === 0 && grupos.length === 0) return null;
+  // Estas formas no cambian con «Mi territorio»: se dice de dónde son.
+  const sitios = [...new Set(formas.map((f) => f.territorio))];
+  const deUnSitio = sitios.length === 1 ? sitios[0] : null;
+  const visibles = todas ? formas : formas.slice(0, 4);
+  const grupo = grupos.find((g) => g.id === elegido) ?? grupos[0];
   return (
     <Card>
-      <ThemedText variant="bodyMedium">Formas de la palabra</ThemedText>
+      {formas.length > 0 ? <ThemedText variant="bodyMedium">{`Formas de la palabra${deUnSitio ? ` en ${deUnSitio}` : ""}`}</ThemedText> : null}
       {visibles.map((f) => (
         <View key={f.id} style={styles.forma}>
           <ThemedText variant="body">
@@ -158,17 +187,42 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
             {" — "}
             {f.significado || f.rasgos}
           </ThemedText>
-          {f.significado && f.rasgos ? <ThemedText variant="body" style={styles.pie}>{f.rasgos}</ThemedText> : null}
         </View>
       ))}
-      {formas.length > 6 ? (
+      {formas.length > 4 ? (
         <Pressable accessibilityRole="button" onPress={() => setTodas((t) => !t)} hitSlop={8}>
           <ThemedText variant="body" style={styles.mas}>
             {todas ? "Ver menos ▲" : `Ver todas (${formas.length}) ▼`}
           </ThemedText>
         </Pressable>
       ) : null}
-      <ThemedText variant="body" style={styles.pie}>{formas[0]!.etiqueta}</ThemedText>
+      {grupo ? (
+        <>
+          <View style={[styles.cabeza, formas.length > 0 ? styles.separado : null]}>
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: verConj }} onPress={() => setVerConj((v) => !v)} hitSlop={8}>
+              <ThemedText variant="bodyMedium">{`Conjugaciones en Kwẽe Zi'j ${verConj ? "▲" : "▼"}`}</ThemedText>
+            </Pressable>
+            {verConj ? <SelloIcono validado={false} /> : null}
+          </View>
+          {verConj ? (
+            <>
+              <View style={styles.tiempos}>
+                {grupos.map((g) => (
+                  <Chip key={g.id} label={NOMBRE_CORTO[g.id] ?? g.nombre} selected={g.id === grupo.id} onPress={() => setElegido(g.id)} />
+                ))}
+              </View>
+              {grupo.formas.map((c) => (
+                <View key={c.forma + (c.persona ?? "")} style={styles.forma}>
+                  <ThemedText variant="bodyMedium" style={styles.resaltadaSinLinea} accessibilityLanguage="pbb">
+                    {verForma(c.forma)}
+                  </ThemedText>
+                  <ThemedText variant="body" style={styles.pie}>{sinTiempo(c.significado)}</ThemedText>
+                </View>
+              ))}
+            </>
+          ) : null}
+        </>
+      ) : null}
     </Card>
   );
 }
@@ -176,6 +230,9 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
 const styles = crearEstilos(() => ({
   ejemplo: { gap: 2, marginTop: spacing.sm, paddingLeft: spacing.sm, borderLeftWidth: 2, borderLeftColor: theme.terracota },
   forma: { marginTop: spacing.xs },
+  cabeza: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
+  separado: { marginTop: spacing.md },
+  tiempos: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: spacing.xs },
   muted: { color: theme.muted },
   pie: { color: theme.muted, fontSize: 12 },
   mas: { color: theme.primary, marginTop: spacing.sm, fontWeight: "600" },

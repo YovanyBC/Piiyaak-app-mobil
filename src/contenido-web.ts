@@ -26,6 +26,7 @@ export type SegmentoWeb = {
   nombre?: string | null;
 };
 export type FormaWeb = { id: string; forma: string; significado: string | null; rasgos: string; territorio: string | null; etiqueta: string };
+export type GrupoConjugacionWeb = { id: string; nombre: string; formas: { forma: string; persona: string | null; significado: string }[] };
 export type MorfemaWeb = { id: string; forma: string; formaCorta: string | null; tipo: string; significado: string; territorioId: string | null; fichaId: string | null; ejemplo: string | null };
 export type GrupoMorfemas = { id: string; nombre: string; explicacion: string; morfemas: MorfemaWeb[] };
 export type VerboWeb = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null };
@@ -41,6 +42,13 @@ export async function ejemplosDeFicha(kv: KV, fichaId: string, territorio?: stri
 export async function formasDeFicha(kv: KV, fichaId: string): Promise<FormaWeb[]> {
   const r = await cargarConCache(kv, `/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}`, `piiyaak:formas:${fichaId}`, lista("formas"));
   return (r.data?.formas as FormaWeb[] | undefined) ?? [];
+}
+
+/** Formas registradas y conjugaciones que arman las reglas. */
+export async function formasYConjugaciones(kv: KV, fichaId: string): Promise<{ formas: FormaWeb[]; conjugaciones: GrupoConjugacionWeb[] }> {
+  const r = await cargarConCache(kv, `/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}`, `piiyaak:formas:${fichaId}`, lista("formas"));
+  const d = r.data as { formas?: FormaWeb[]; conjugaciones?: GrupoConjugacionWeb[] } | null;
+  return { formas: d?.formas ?? [], conjugaciones: Array.isArray(d?.conjugaciones) ? d.conjugaciones : [] };
 }
 
 export async function morfemas(kv: KV): Promise<{ grupos: GrupoMorfemas[]; origen: string }> {

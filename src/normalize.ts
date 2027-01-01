@@ -6,3 +6,11 @@ export function normalize(text: string): string {
     .toLowerCase()
     .trim();
 }
+
+/** Clave de búsqueda del Nasa Yuwe (como en la web): sin tildes, cedillas ni saltillos. «Deewẽ'» → «deewe». */
+export function claveBusqueda(text: string): string {
+  return normalize(text)
+    .replace(/['’‘´`ʼʹ′＇]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}

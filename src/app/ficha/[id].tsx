@@ -12,8 +12,10 @@ import { resolveAudioUri } from "../../audio";
 import { resolveIllustrationUri } from "../../illustrations";
 import { WordIllustration } from "../../components/word-illustration";
 import { Screen, ThemedText, Card, Button, Chip } from "../../components/ui";
-import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlFuentes, urlTerritorio, type FichaPublica } from "../../ficha-publica";
+import { agruparEscrituras, escrituraDeTerritorio, obtenerFicha, urlTerritorio, type FichaPublica } from "../../ficha-publica";
+import { useFormaTerritorio } from "../../buscar/indice";
 import { useMiTerritorio } from "../../mi-territorio";
+import { SelloIcono } from "../../components/sello-icono";
 import { BotonCopiar } from "../../components/boton-copiar";
 import { EjemplosFicha, FormasFicha } from "../../components/ficha-extras";
 import { usePreferenciaCaja, verForma } from "../../preferencias";
@@ -42,10 +44,15 @@ function ContenidoFicha({ id }: { id: string }) {
   // Forma y audio según «Mi territorio»: si el territorio tiene su forma, se
   // muestra esa y suena su grabación (o ninguna, nunca la de otra forma).
   const terrEsc = escrituraDeTerritorio(ficha, miTerritorio);
-  const tituloNasa = terrEsc?.forma ?? word?.nasaYuwe ?? null;
+  // Mientras llega la ficha (o sin conexión), la misma forma que en las listas.
+  const enLista = useFormaTerritorio(store);
+  const guardada = !ficha && word ? enLista(word) : null;
+  const tituloNasa = terrEsc?.forma ?? guardada?.forma ?? word?.nasaYuwe ?? null;
   const audioUrl = terrEsc
     ? terrEsc.audios?.[0]?.url ?? (terrEsc.forma === word?.nasaYuwe ? word?.audioUrl ?? null : null)
-    : word?.audioUrl ?? null;
+    : guardada
+      ? guardada.audioUrl
+      : word?.audioUrl ?? null;
   const audioPropio = audioUrl !== null && audioUrl === word?.audioUrl;
 
   const getPlayer = (): AudioPlayer => {
@@ -251,13 +258,7 @@ function ContenidoFicha({ id }: { id: string }) {
         ) : null}
         <View style={styles.chips}>
           {ficha?.categoria || word.category ? <Chip label={nombreCategoria(ficha?.categoria ?? word.category ?? "")} tone="accent" /> : null}
-          {selloVisto ? (
-            <Chip
-              label={selloVisto.texto}
-              tone={selloVisto.tipo === "VALIDADO" ? "success" : "neutral"}
-              onPress={selloVisto.tipo === "VALIDADO" ? undefined : () => abrir(urlFuentes(selloVisto.codigo))}
-            />
-          ) : null}
+          {selloVisto ? <SelloIcono validado={selloVisto.tipo === "VALIDADO"} territorio={territorioMostrado?.territorioCorto} /> : null}
         </View>
         {word.culturalContext ? (
           <Card>
@@ -284,8 +285,8 @@ function ContenidoFicha({ id }: { id: string }) {
                       <ThemedText variant="body" style={styles.bold}>{g.forma}</ThemedText>
                       {"  "}
                       {g.territorios.map((t) => t.corto).join(", ")}
-                      {g.sello.tipo === "VALIDADO" ? " · Validado" : ""}
                     </ThemedText>
+                    <SelloIcono validado={g.sello.tipo === "VALIDADO"} territorio={g.territorios.map((t) => t.corto).join(", ")} />
                     {g.audioUrl ? (
                       <Pressable
                         accessibilityRole="button"
@@ -364,7 +365,7 @@ const styles = crearEstilos(() => ({
   },
   small: { color: theme.muted, fontSize: 14 },
   aviso: { color: theme.terracota, fontSize: 14 },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs },
+  chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: spacing.sm },
   bold: { fontWeight: "600" },
   territorios: { gap: spacing.xs, marginTop: spacing.xs },
 }));

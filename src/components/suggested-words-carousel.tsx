@@ -15,6 +15,8 @@ import type { WordRow } from "../db/types";
 export interface SuggestedWordsCarouselProps {
   words: WordRow[];
   onPressWord: (id: string) => void;
+  /** Forma según «Mi territorio»; sin esto, la de la palabra. */
+  forma?: (w: WordRow) => string;
 }
 
 /** Primera letra (con su tilde o virgulilla) para las palabras sin ilustración. */
@@ -29,6 +31,7 @@ const ITEM_WIDTH = Math.round(SCREEN_WIDTH * 0.85);
 export function SuggestedWordsCarousel({
   words,
   onPressWord,
+  forma = (w) => w.nasaYuwe,
 }: SuggestedWordsCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [illustrations, setIllustrations] = useState<Record<string, string | null>>({});
@@ -95,19 +98,19 @@ export function SuggestedWordsCarousel({
                     <Image
                       source={{ uri: uri as string }}
                       style={styles.image}
-                      resizeMode="cover"
+                      resizeMode="contain"
                       accessibilityLabel={item.spanish}
                       onError={() => setFallidas((f) => ({ ...f, [item.id]: true }))}
                     />
                   ) : (
                     // Sin ilustración: la primera letra de la palabra, como en la web.
                     <View style={styles.placeholder} testID="sugerida-sin-ilustracion">
-                      <ThemedText style={styles.inicial}>{inicial(item.nasaYuwe)}</ThemedText>
+                      <ThemedText style={styles.inicial}>{inicial(forma(item))}</ThemedText>
                     </View>
                   )}
                 </View>
                 <ThemedText variant="word" style={styles.nasaYuwe}>
-                  {item.nasaYuwe}
+                  {forma(item)}
                 </ThemedText>
                 <ThemedText variant="body" style={styles.spanish}>
                   {item.spanish}
