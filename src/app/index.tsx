@@ -14,7 +14,6 @@
  * estado crítico y siguen visibles mientras se busca. La lógica de
  * datos —debounce, palabra del día, sync, semilla, avisos— queda intacta.
  */
-import { nombreCategoria } from "../categorias";
 import { proponerPalabras } from "../icono-alterno";
 import { AvisoSxita, Sxita } from "../components/sxita";
 import { useEffect, useState } from "react";
@@ -30,10 +29,12 @@ import {
   } from "react-native";
 import { AudioLines, BookOpen, BookOpenText, Equal, Gamepad2, GraduationCap, Puzzle, Shapes, Users } from "lucide-react-native";
 import { useRouter } from "expo-router";
-import { theme, fonts, type, spacing } from "../theme";
+import { theme, spacing } from "../theme";
 import { crearEstilos } from "../estilos";
 import { Screen, ThemedText, Card } from "../components/ui";
 import { useDb } from "../db-context";
+import { buscarTodo, cargarIndice, useFormaTerritorio, type ResultadoBusqueda } from "../buscar/indice";
+import { ResultadoTarjeta } from "../components/resultado-busqueda";
 import { EmptyState } from "../components/empty-state";
 import { SeedProgress } from "../components/seed-progress";
 import { Reveal } from "../components/motion";
@@ -67,7 +68,8 @@ export default function Inicio() {
   const { store, ready, sync, lastSync, seedState, retrySeed, continueTextOnly, updateAvailable, acceptUpdate, dismissUpdate } = useDb();
   const router = useRouter();
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<WordRow[]>([]);
+  const [results, setResults] = useState<ResultadoBusqueda[]>([]);
+  const forma = useFormaTerritorio(store);
   const [isSearching, setIsSearching] = useState(false);
   const [suggested, setSuggested] = useState<WordRow[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -85,7 +87,8 @@ export default function Inicio() {
     }
     setIsSearching(true);
     const t = setTimeout(async () => {
-      const r = await store.search(q.trim(), 20);
+      const indice = await cargarIndice(store).catch(() => null);
+      const r = await buscarTodo(store, indice, q.trim(), 20);
       if (alive) {
         setResults(r);
         setIsSearching(false);
@@ -209,6 +212,7 @@ export default function Inicio() {
                 </ThemedText>
                 <SuggestedWordsCarousel
                   words={suggested}
+                  forma={(w) => forma(w).forma}
                   onPressWord={(id) => router.push({ pathname: "/ficha/[id]", params: { id } })}
                 />
               </View>
@@ -267,17 +271,11 @@ export default function Inicio() {
             />
           }
           renderItem={({ item }) => (
-            <Card onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: item.id } })}>
-              <View style={styles.rowBody}>
-                <ThemedText variant="bodyMedium" style={styles.rowTitle}>
-                  {item.spanish}
-                </ThemedText>
-                <ThemedText variant="body" style={styles.rowNy}>
-                  {item.nasaYuwe}
-                </ThemedText>
-                {item.category ? <ThemedText variant="caption">{nombreCategoria(item.category)}</ThemedText> : null}
-              </View>
-            </Card>
+            <ResultadoTarjeta
+              item={item}
+              vista={forma(item)}
+              onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: item.id } })}
+            />
           )}
         />
         </View>
@@ -330,12 +328,4 @@ const styles = crearEstilos(() => ({
     justifyContent: "center",
     padding: spacing.xl,
   },
-  rowBody: { gap: spacing.xs },
-  rowTitle: {
-    // Título de resultado en serif: token base del ramp + familia serif
-    // de contenido (regla web). Sin fontSizes crudos.
-    ...type.bodyMedium,
-    fontFamily: fonts.serifSemibold,
-  },
-  rowNy: { ...type.body, color: theme.primary },
 }));

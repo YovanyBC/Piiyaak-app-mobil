@@ -3,12 +3,14 @@ import { FlatList, RefreshControl, Text, TouchableOpacity, View, } from "react-n
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import { useDb } from "../db-context";
+import { useFormaTerritorio } from "../buscar/indice";
 import { theme } from "../theme";
 import { crearEstilos } from "../estilos";
 import { EmptyState } from "../components/empty-state";
 
 export default function Historial() {
   const { history, sync, store } = useDb();
+  const forma = useFormaTerritorio(store);
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -44,7 +46,7 @@ export default function Historial() {
                 onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: item.id } })}
               >
                 <Text style={styles.es}>{item.spanish}</Text>
-                <Text style={styles.ny}>{item.nasaYuwe}</Text>
+                <Text style={styles.ny}>{forma(item).forma}</Text>
               </TouchableOpacity>
             )}
           />

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { FlatList, RefreshControl, Text, TouchableOpacity, View, } from "react-native";
 import { useRouter } from "expo-router";
 import { useDb } from "../db-context";
+import { useFormaTerritorio } from "../buscar/indice";
 import { EmptyState } from "../components/empty-state";
 import { theme } from "../theme";
 import { crearEstilos } from "../estilos";
@@ -30,7 +31,8 @@ function useFavWords(ids: string[]): WordRow[] {
 }
 
 export default function Favoritos() {
-  const { favorites, toggleFavorite, sync } = useDb();
+  const { favorites, toggleFavorite, sync, store } = useDb();
+  const forma = useFormaTerritorio(store);
   const router = useRouter();
   const words = useFavWords(favorites);
   const [refreshing, setRefreshing] = useState(false);
@@ -60,7 +62,7 @@ export default function Favoritos() {
               onLongPress={() => toggleFavorite(item)}
             >
               <Text style={styles.es}>{item.spanish}</Text>
-              <Text style={styles.ny}>{item.nasaYuwe}</Text>
+              <Text style={styles.ny}>{forma(item).forma}</Text>
             </TouchableOpacity>
           )}
         />
