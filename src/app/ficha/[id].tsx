@@ -53,6 +53,8 @@ function ContenidoFicha({ id }: { id: string }) {
     : guardada
       ? guardada.audioUrl
       : word?.audioUrl ?? null;
+  // Si en el territorio que se ve quiere decir otra cosa, se muestra su español.
+  const espanol = (terrEsc ?? ficha?.escrituras.find((e) => e.territorioId === "wila"))?.significado ?? guardada?.espanol ?? word?.spanish ?? "";
   const audioPropio = audioUrl !== null && audioUrl === word?.audioUrl;
 
   const getPlayer = (): AudioPlayer => {
@@ -225,7 +227,7 @@ function ContenidoFicha({ id }: { id: string }) {
               {tituloNasa ? <BotonCopiar texto={ver(tituloNasa)} /> : null}
             </View>
             <ThemedText variant="body" style={styles.subtitle}>
-              {word.spanish}
+              {espanol}
             </ThemedText>
             {ficha && ficha.glosas.length > 0 ? (
               <ThemedText variant="body" style={styles.small}>También: {ficha.glosas.join(", ")}</ThemedText>
@@ -310,7 +312,7 @@ function ContenidoFicha({ id }: { id: string }) {
             ))}
           </View>
         ) : null}
-        <FormasFicha kv={store} fichaId={word.id} verForma={ver} />
+        <FormasFicha kv={store} fichaId={word.id} verForma={ver} territorio={miTerritorio} />
         <EjemplosFicha kv={store} fichaId={word.id} examples={word.examples} verForma={ver} territorio={miTerritorio} />
         <Button
           title={isFav ? "En favoritas" : "Guardar en favoritas"}

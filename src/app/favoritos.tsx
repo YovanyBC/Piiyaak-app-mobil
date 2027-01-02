@@ -61,7 +61,7 @@ export default function Favoritos() {
               onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: item.id } })}
               onLongPress={() => toggleFavorite(item)}
             >
-              <Text style={styles.es}>{item.spanish}</Text>
+              <Text style={styles.es}>{forma(item).espanol}</Text>
               <Text style={styles.ny}>{forma(item).forma}</Text>
             </TouchableOpacity>
           )}

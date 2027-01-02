@@ -16,10 +16,13 @@ export type Indice = {
   territorios: Record<string, string>;
   formas: Record<string, Record<string, FormaTerritorio>>;
   indice: EntradaIndice[];
+  /** Español de una forma, si en ese territorio quiere decir otra cosa. */
+  significados?: Record<string, Record<string, string>>;
 };
 
 const CLAVE = "piiyaak:indice-busqueda";
-const RENOVAR_MS = 10 * 60_000;
+/** Con todos los verbos conjugados pesa más: no se pide a cada rato. */
+const RENOVAR_MS = 60 * 60_000;
 export const TERRITORIO_POR_DEFECTO = "wila";
 
 const esIndice = (x: unknown): x is Indice => {
@@ -82,8 +85,10 @@ export type FormaVista = {
   audioUrl: string | null;
   /** Nombre del territorio cuando la forma es de otro (en el escogido aún no está). */
   deOtro: string | null;
+  /** Su español en el territorio escogido. */
+  espanol: string;
 };
-type Palabra = Pick<WordRow, "id" | "nasaYuwe" | "audioUrl">;
+type Palabra = Pick<WordRow, "id" | "nasaYuwe" | "audioUrl" | "spanish">;
 
 /** La forma que se ve en las listas, según el territorio escogido. */
 export function formaEn(indice: Indice | null, w: Palabra, territorio: string | null): FormaVista {
@@ -92,10 +97,10 @@ export function formaEn(indice: Indice | null, w: Palabra, territorio: string | 
   const f = formas?.[t];
   if (f) {
     const igual = f[0] === w.nasaYuwe;
-    return { forma: f[0], audioUrl: f[1] ?? (igual ? w.audioUrl : null), deOtro: null };
+    return { forma: f[0], audioUrl: f[1] ?? (igual ? w.audioUrl : null), deOtro: null, espanol: indice?.significados?.[w.id]?.[t] ?? w.spanish };
   }
   const dueno = formas ? Object.keys(formas).find((k) => formas[k]![0] === w.nasaYuwe) : undefined;
-  return { forma: w.nasaYuwe, audioUrl: w.audioUrl, deOtro: dueno ? (indice!.territorios[dueno] ?? null) : null };
+  return { forma: w.nasaYuwe, audioUrl: w.audioUrl, deOtro: dueno ? (indice!.territorios[dueno] ?? null) : null, espanol: w.spanish };
 }
 
 /** Para listas: `forma(palabra)` con «Mi territorio» ya aplicado. */

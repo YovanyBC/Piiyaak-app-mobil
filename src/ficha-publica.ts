@@ -14,6 +14,8 @@ export type Sello = {
 
 export type EscrituraPublica = {
   forma: string;
+  /** Lo que quiere decir en ese territorio, si no es lo mismo que en la ficha. */
+  significado?: string | null;
   territorio: string | null;
   territorioId: string | null;
   territorioCorto?: string | null;
