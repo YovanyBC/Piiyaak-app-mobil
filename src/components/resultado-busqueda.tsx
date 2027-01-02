@@ -18,7 +18,7 @@ export function ResultadoTarjeta({ item, vista, onPress }: { item: ResultadoBusq
     <Card onPress={onPress}>
       <View style={styles.cuerpo}>
         <ThemedText variant="bodyMedium" style={styles.titulo}>
-          {item.spanish}
+          {vista.espanol}
         </ThemedText>
         <ThemedText variant="body" style={styles.nasa} accessibilityLanguage="pbb">
           {vista.forma}

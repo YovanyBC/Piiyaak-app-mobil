@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./api", () => ({ apiFetch: vi.fn(), toAbsoluteUrl: (u: string) => u, API_BASE_URL: "https://piiyaak.com" }));
 import { apiFetch } from "./api";
-import { ejemplosDeFicha, formasDeFicha, morfemas, verbos } from "./contenido-web";
+import { clavePieza, ejemplosDeFicha, formasDeFicha, formasYConjugaciones, morfemas, verbos } from "./contenido-web";
 
 const kv = () => {
   const m = new Map<string, string>();
@@ -26,5 +26,15 @@ describe("contenido de la web", () => {
     expect((await morfemas(s)).grupos).toEqual([]);
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error("x"));
     expect((await verbos(s)).verbos).toEqual([]);
+  });
+  it("conjugaciones por territorio, y lo guardado por una versión anterior se completa", async () => {
+    const s = kv();
+    await s.setKV("piiyaak:formas:f", JSON.stringify({ formas: [], conjugaciones: [{ id: "presente", nombre: "x", formas: [] }] }));
+    vi.mocked(apiFetch).mockRejectedValueOnce(new Error("sin red"));
+    expect(await formasYConjugaciones(s, "f", "wila")).toMatchObject({ territorioId: "wila", piezas: {}, nombre: [], partes: null, agente: null, conjugaciones: [{ id: "presente" }] });
+    vi.mocked(apiFetch).mockResolvedValueOnce(ok({ formas: [], territorioId: "toribio", nombre: [{ forma: "Alkunxak" }] }));
+    expect(await formasYConjugaciones(s, "f", "toribio")).toMatchObject({ territorioId: "toribio", nombre: [{ forma: "Alkunxak" }] });
+    expect(vi.mocked(apiFetch).mock.lastCall?.[0]).toContain("territorio=toribio");
+    expect(clavePieza({ texto: "th", clave: "persona", persona: "1s" })).toBe("persona|1s|th");
   });
 });

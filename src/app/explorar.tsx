@@ -230,7 +230,7 @@ export default function Explorar() {
                 <View style={styles.row}>
                   <View style={styles.rowBody}>
                     <View style={styles.wordsRow}>
-                      <ThemedText variant="bodyMedium">{item.spanish}</ThemedText>
+                      <ThemedText variant="bodyMedium">{vista.espanol}</ThemedText>
                       <ThemedText variant="body" style={styles.dash}>
                         —
                       </ThemedText>

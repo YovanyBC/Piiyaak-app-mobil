@@ -26,7 +26,26 @@ export type SegmentoWeb = {
   nombre?: string | null;
 };
 export type FormaWeb = { id: string; forma: string; significado: string | null; rasgos: string; territorio: string | null; etiqueta: string };
-export type GrupoConjugacionWeb = { id: string; nombre: string; formas: { forma: string; persona: string | null; significado: string }[] };
+/** Cada trozo de una palabra (piiy + a + ' + th). */
+export type PiezaWeb = { texto: string; clave: string; persona?: string };
+export type ConjugacionWeb = { forma: string; persona: string | null; significado: string; tambien?: string[]; piezas?: PiezaWeb[] };
+export type GrupoConjugacionWeb = { id: string; nombre: string; formas: ConjugacionWeb[] };
+/** Qué es una pieza, su entrada en «Sufijos y prefijos», su ficha y su audio. */
+export type PiezaExplicada = { nombre: string; morfemaId: string | null; fichaId: string | null; audio: string | null };
+export type FichaCercana = { id: string; forma: string; spanish: string };
+export type FormasWeb = {
+  formas: FormaWeb[];
+  conjugaciones: GrupoConjugacionWeb[];
+  /** Territorio de las conjugaciones (el escogido, si ya tiene sus reglas; si no, Kwẽe Zi'j). */
+  territorioId: string;
+  piezas: Record<string, PiezaExplicada>;
+  agente: FichaCercana | null;
+  vieneDe: FichaCercana | null;
+  nombre: ConjugacionWeb[];
+  partes: PiezaWeb[] | null;
+};
+/** Igual que en la web: identifica una pieza por su papel, su persona y su texto. */
+export const clavePieza = (p: PiezaWeb) => `${p.clave}|${p.persona ?? ""}|${p.texto}`;
 export type MorfemaWeb = { id: string; forma: string; formaCorta: string | null; tipo: string; significado: string; territorioId: string | null; fichaId: string | null; ejemplo: string | null };
 export type GrupoMorfemas = { id: string; nombre: string; explicacion: string; morfemas: MorfemaWeb[] };
 export type VerboWeb = { id: string; forma: string; spanish: string; claseVerbo: string | null; vocalImperfectivo: string | null; raizLarga: string | null };
@@ -44,11 +63,27 @@ export async function formasDeFicha(kv: KV, fichaId: string): Promise<FormaWeb[]
   return (r.data?.formas as FormaWeb[] | undefined) ?? [];
 }
 
-/** Formas registradas y conjugaciones que arman las reglas. */
-export async function formasYConjugaciones(kv: KV, fichaId: string): Promise<{ formas: FormaWeb[]; conjugaciones: GrupoConjugacionWeb[] }> {
-  const r = await cargarConCache(kv, `/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}`, `piiyaak:formas:${fichaId}`, lista("formas"));
-  const d = r.data as { formas?: FormaWeb[]; conjugaciones?: GrupoConjugacionWeb[] } | null;
-  return { formas: d?.formas ?? [], conjugaciones: Array.isArray(d?.conjugaciones) ? d.conjugaciones : [] };
+/** Formas registradas y conjugaciones que arman las reglas. Lo guardado por una versión anterior no trae piezas: se completa vacío. */
+export async function formasYConjugaciones(kv: KV, fichaId: string, territorio?: string | null): Promise<FormasWeb> {
+  const t = territorio && territorio !== "wila" ? territorio : null;
+  const r = await cargarConCache(
+    kv,
+    `/api/gramatica/formas?ficha=${encodeURIComponent(fichaId)}${t ? `&territorio=${encodeURIComponent(t)}` : ""}`,
+    `piiyaak:formas:${fichaId}${t ? `:${t}` : ""}`,
+    lista("formas")
+  );
+  const d = (r.data ?? {}) as Partial<FormasWeb>;
+  const arreglo = <T,>(x: T[] | null | undefined): T[] => (Array.isArray(x) ? x : []);
+  return {
+    formas: arreglo(d.formas),
+    conjugaciones: arreglo(d.conjugaciones),
+    territorioId: d.territorioId ?? "wila",
+    piezas: d.piezas ?? {},
+    agente: d.agente ?? null,
+    vieneDe: d.vieneDe ?? null,
+    nombre: arreglo(d.nombre),
+    partes: d.partes?.length ? d.partes : null,
+  };
 }
 
 export async function morfemas(kv: KV): Promise<{ grupos: GrupoMorfemas[]; origen: string }> {

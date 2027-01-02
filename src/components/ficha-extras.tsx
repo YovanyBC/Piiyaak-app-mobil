@@ -11,7 +11,9 @@ import { crearEstilos } from "../estilos";
 import { Card, Chip, ThemedText } from "./ui";
 import { SelloIcono } from "./sello-icono";
 import type { KV } from "../contenido-remoto";
-import { ejemplosDeFicha, formasYConjugaciones, type EjemploWeb, type FormaWeb, type GrupoConjugacionWeb } from "../contenido-web";
+import { useIndice } from "../buscar/indice";
+import { ejemplosDeFicha, formasYConjugaciones, type ConjugacionWeb, type EjemploWeb, type FormasWeb, type PiezaExplicada } from "../contenido-web";
+import { PiezasPalabra } from "./piezas-palabra";
 import { parseEjemplos } from "../ejemplos";
 import { explicarPieza } from "../ejemplos-piezas";
 import { BotonCopiar } from "./boton-copiar";
@@ -137,44 +139,99 @@ const NOMBRE_CORTO: Record<string, string> = {
   cumplida: "Acaba de…",
   presente: "Presente",
   proceso: "En proceso",
+  noVisto: "Estaba (no lo vi)",
   posicion: "En la posición",
   costumbre: "Costumbre",
   reciente: "Pasado reciente",
   lejano: "Pasado lejano",
   pasado: "Pasado",
+  va: "Va a…",
+  futuro: "Futuro",
   negacion: "No",
+  noReciente: "Pasado reciente",
+  noLejano: "Pasado lejano",
+  noQuerer: "No quiere…",
+  prohibicion: "No lo hagas",
+  preguntaPresente: "¿Lo hace?",
+  preguntaCumplida: "¿Lo hizo?",
+  preguntaQuerer: "¿Quiere…?",
   querer: "Quiere…",
   invitacion: "Invitación",
+  orden: "Orden",
+  gerundio: "…-ando",
+  a: "A…",
+  deber: "Debe…",
+  agente: "El que…",
 };
+/** Los tiempos, agrupados por lo que se quiere decir (como en la web). Uno que la app no conozca queda en «Otras formas». */
+const MODOS: { id: string; nombre: string; tiempos: string[] }[] = [
+  { id: "afirmar", nombre: "Decir", tiempos: ["cumplida", "presente", "proceso", "noVisto", "posicion", "costumbre", "lejano", "reciente", "pasado", "va", "futuro"] },
+  { id: "negar", nombre: "Decir que no", tiempos: ["negacion", "noReciente", "noLejano", "noQuerer", "prohibicion"] },
+  { id: "preguntar", nombre: "Preguntar", tiempos: ["preguntaPresente", "preguntaCumplida", "preguntaQuerer"] },
+  { id: "pedir", nombre: "Querer y pedir", tiempos: ["querer", "invitacion", "orden"] },
+  { id: "otras", nombre: "Otras formas", tiempos: ["gerundio", "a", "deber", "agente"] },
+];
+export function agruparTiempos<T extends { id: string }>(grupos: T[]): { id: string; nombre: string; grupos: T[] }[] {
+  const conocidos = new Set(MODOS.flatMap((m) => m.tiempos));
+  return MODOS.map((m) => ({
+    id: m.id,
+    nombre: m.nombre,
+    grupos: [...m.tiempos.flatMap((t) => grupos.filter((g) => g.id === t)), ...(m.id === "otras" ? grupos.filter((g) => !conocidos.has(g.id)) : [])],
+  })).filter((m) => m.grupos.length > 0);
+}
 /** El botón ya dice el tiempo: no se repite en cada línea. */
-const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre)\)$/, ")").replace(/ \(\)$/, "");
+const sinTiempo = (t: string) => t.replace(/(, )?(pasado reciente|pasado lejano|costumbre|no lo vi)\)$/, ")").replace(/ \(\)$/, "");
 
-export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId: string; verForma: (t: string) => string }) {
-  const [formas, setFormas] = useState<FormaWeb[]>([]);
-  const [grupos, setGrupos] = useState<GrupoConjugacionWeb[]>([]);
+/** Una forma que se abre para verla parte por parte. */
+function FormaPartida({ c, explicadas, verForma, enLinea }: { c: ConjugacionWeb; explicadas: Record<string, PiezaExplicada>; verForma: (t: string) => string; enLinea?: boolean }) {
+  const [abierta, setAbierta] = useState(false);
+  const texto = [c.forma, ...(c.tambien ?? [])].map(verForma).join(" / ");
+  return (
+    <View style={styles.forma}>
+      <Pressable
+        disabled={!c.piezas?.length}
+        accessibilityRole={c.piezas?.length ? "button" : undefined}
+        accessibilityState={c.piezas?.length ? { expanded: abierta } : undefined}
+        accessibilityHint={c.piezas?.length ? "Muestra la palabra parte por parte" : undefined}
+        onPress={() => setAbierta((v) => !v)}
+        hitSlop={4}
+      >
+        <ThemedText variant="bodyMedium" style={styles.resaltadaSinLinea} accessibilityLanguage="pbb">
+          {texto}
+          {enLinea ? <ThemedText variant="body">{` — ${c.significado}`}</ThemedText> : null}
+        </ThemedText>
+        {enLinea ? null : <ThemedText variant="body" style={styles.pie}>{sinTiempo(c.significado)}</ThemedText>}
+      </Pressable>
+      {abierta && c.piezas ? <PiezasPalabra piezas={c.piezas} explicadas={explicadas} verForma={verForma} /> : null}
+    </View>
+  );
+}
+
+const VACIO: FormasWeb = { formas: [], conjugaciones: [], territorioId: "wila", piezas: {}, agente: null, vieneDe: null, nombre: [], partes: null };
+
+export function FormasFicha({ kv, fichaId, verForma, territorio, abierta = false }: { kv: KV | null; fichaId: string; verForma: (t: string) => string; territorio?: string | null; /** Mostrar las conjugaciones de una vez. */ abierta?: boolean }) {
+  const [d, setD] = useState<FormasWeb>(VACIO);
   const [todas, setTodas] = useState(false);
-  const [verConj, setVerConj] = useState(false);
+  const [verConj, setVerConj] = useState(abierta);
   const [elegido, setElegido] = useState<string | null>(null);
+  const nombreTerritorio = useIndice(kv)?.territorios[d.territorioId] ?? "Kwẽe Zi'j";
   useEffect(() => {
     let vivo = true;
-    if (kv)
-      void formasYConjugaciones(kv, fichaId)
-        .then((d) => {
-          if (!vivo) return;
-          setFormas(d.formas);
-          setGrupos(d.conjugaciones);
-        })
-        .catch(() => undefined);
+    if (kv) void formasYConjugaciones(kv, fichaId, territorio).then((x) => vivo && setD(x)).catch(() => undefined);
     return () => {
       vivo = false;
     };
-  }, [kv, fichaId]);
-  if (formas.length === 0 && grupos.length === 0) return null;
+  }, [kv, fichaId, territorio]);
+  const { formas, conjugaciones: grupos } = d;
+  const pariente = d.agente ?? d.vieneDe;
+  if (formas.length === 0 && grupos.length === 0 && !pariente && d.nombre.length === 0 && !d.partes) return null;
   // Estas formas no cambian con «Mi territorio»: se dice de dónde son.
   const sitios = [...new Set(formas.map((f) => f.territorio))];
   const deUnSitio = sitios.length === 1 ? sitios[0] : null;
   const visibles = todas ? formas : formas.slice(0, 4);
-  const grupo = grupos.find((g) => g.id === elegido) ?? grupos[0];
+  const modos = agruparTiempos(grupos);
+  const modo = modos.find((m) => m.grupos.some((g) => g.id === elegido)) ?? modos[0];
+  const grupo = modo?.grupos.find((g) => g.id === elegido) ?? modo?.grupos[0];
   return (
     <Card>
       {formas.length > 0 ? <ThemedText variant="bodyMedium">{`Formas de la palabra${deUnSitio ? ` en ${deUnSitio}` : ""}`}</ThemedText> : null}
@@ -196,32 +253,65 @@ export function FormasFicha({ kv, fichaId, verForma }: { kv: KV | null; fichaId:
           </ThemedText>
         </Pressable>
       ) : null}
-      {grupo ? (
+      {modo && grupo ? (
         <>
           <View style={[styles.cabeza, formas.length > 0 ? styles.separado : null]}>
             <Pressable accessibilityRole="button" accessibilityState={{ expanded: verConj }} onPress={() => setVerConj((v) => !v)} hitSlop={8}>
-              <ThemedText variant="bodyMedium">{`Conjugaciones en Kwẽe Zi'j ${verConj ? "▲" : "▼"}`}</ThemedText>
+              <ThemedText variant="bodyMedium">{`Conjugaciones en ${nombreTerritorio} ${verConj ? "▲" : "▼"}`}</ThemedText>
             </Pressable>
             {verConj ? <SelloIcono validado={false} /> : null}
           </View>
           {verConj ? (
             <>
+              <View style={styles.modos}>
+                {modos.map((m) => (
+                  <Pressable
+                    key={m.id}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: m.id === modo.id }}
+                    onPress={() => setElegido(m.grupos[0]!.id)}
+                    style={[styles.modo, m.id === modo.id ? styles.modoActivo : null]}
+                  >
+                    <ThemedText variant="body" style={m.id === modo.id ? styles.modoTextoActivo : styles.muted}>
+                      {m.nombre}
+                    </ThemedText>
+                  </Pressable>
+                ))}
+              </View>
               <View style={styles.tiempos}>
-                {grupos.map((g) => (
+                {modo.grupos.map((g) => (
                   <Chip key={g.id} label={NOMBRE_CORTO[g.id] ?? g.nombre} selected={g.id === grupo.id} onPress={() => setElegido(g.id)} />
                 ))}
               </View>
               {grupo.formas.map((c) => (
-                <View key={c.forma + (c.persona ?? "")} style={styles.forma}>
-                  <ThemedText variant="bodyMedium" style={styles.resaltadaSinLinea} accessibilityLanguage="pbb">
-                    {verForma(c.forma)}
-                  </ThemedText>
-                  <ThemedText variant="body" style={styles.pie}>{sinTiempo(c.significado)}</ThemedText>
-                </View>
+                <FormaPartida key={`${grupo.id}|${c.persona}|${c.forma}`} c={c} explicadas={d.piezas} verForma={verForma} />
               ))}
             </>
           ) : null}
         </>
+      ) : null}
+      {d.partes ? (
+        <>
+          <ThemedText variant="bodyMedium">Partes de la palabra</ThemedText>
+          <PiezasPalabra piezas={d.partes} explicadas={d.piezas} verForma={verForma} />
+        </>
+      ) : null}
+      {d.nombre.length > 0 ? (
+        <>
+          <ThemedText variant="bodyMedium">Con sufijos</ThemedText>
+          {d.nombre.map((c) => (
+            <FormaPartida key={c.forma} c={c} explicadas={d.piezas} verForma={verForma} enLinea />
+          ))}
+        </>
+      ) : null}
+      {pariente ? (
+        <ThemedText variant="body" style={styles.separado} onPress={() => router.push({ pathname: "/ficha/[id]", params: { id: pariente.id } })} accessibilityRole="link">
+          {d.agente ? "El que lo hace: " : "Viene de: "}
+          <ThemedText variant="bodyMedium" style={styles.resaltadaSinLinea} accessibilityLanguage="pbb">
+            {verForma(pariente.forma)}
+          </ThemedText>
+          {` — ${pariente.spanish}`}
+        </ThemedText>
       ) : null}
     </Card>
   );
@@ -233,6 +323,10 @@ const styles = crearEstilos(() => ({
   cabeza: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   separado: { marginTop: spacing.md },
   tiempos: { flexDirection: "row", flexWrap: "wrap", gap: spacing.xs, marginTop: spacing.xs },
+  modos: { flexDirection: "row", flexWrap: "wrap", columnGap: spacing.md, marginTop: spacing.xs },
+  modo: { minHeight: 40, justifyContent: "center", borderBottomWidth: 2, borderBottomColor: "transparent" },
+  modoActivo: { borderBottomColor: theme.primary },
+  modoTextoActivo: { color: theme.primary, fontWeight: "700" },
   muted: { color: theme.muted },
   pie: { color: theme.muted, fontSize: 12 },
   mas: { color: theme.primary, marginTop: spacing.sm, fontWeight: "600" },

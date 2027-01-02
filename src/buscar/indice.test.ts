@@ -19,10 +19,15 @@ const store = {
 
 describe("buscar en la app", () => {
   it("muestra la forma del territorio escogido", () => {
-    expect(formaEn(indice, piiy, "tierradentro")).toEqual({ forma: "Piya", audioUrl: null, deOtro: null });
+    expect(formaEn(indice, piiy, "tierradentro")).toEqual({ forma: "Piya", audioUrl: null, deOtro: null, espanol: "Aprender" });
     expect(formaEn(indice, piiy, null).forma).toBe("Piiy");
-    expect(formaEn(indice, pii, "tierradentro")).toEqual({ forma: "Pii", audioUrl: "a.mp3", deOtro: "Kwẽe Zi'j" });
+    expect(formaEn(indice, pii, "tierradentro")).toEqual({ forma: "Pii", audioUrl: "a.mp3", deOtro: "Kwẽe Zi'j", espanol: "Escampar" });
     expect(formaEn(null, piiy, "tierradentro").forma).toBe("Piiy");
+  });
+  it("si allá quiere decir otra cosa, muestra ese español solo en ese territorio", () => {
+    const i: Indice = { ...indice, significados: { p: { tierradentro: "Enseñar" } } };
+    expect(formaEn(i, piiy, "tierradentro").espanol).toBe("Enseñar");
+    expect(formaEn(i, piiy, "wila").espanol).toBe("Aprender");
   });
   it("encuentra conjugaciones y las escrituras de otros territorios", async () => {
     const [a] = await buscarTodo(store, indice, "piiyaak");
