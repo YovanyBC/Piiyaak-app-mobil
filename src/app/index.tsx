@@ -43,6 +43,7 @@ import { SearchField } from "../components/search-field";
 import type { WordRow } from "../db/types";
 import { loadSuggestedWords } from "../db/suggested-words";
 import { SuggestedWordsCarousel } from "../components/suggested-words-carousel";
+import { EncuentrosAbiertos } from "../components/encuentros-abiertos";
 import { VentanaConvocatoria } from "../components/convocatoria-udea";
 
 /** Módulos del home: ícono lucide + ruta del Tab correspondiente. */
@@ -200,6 +201,7 @@ export default function Inicio() {
             <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.montana} colors={[theme.montana]} />
           }
         >
+        <EncuentrosAbiertos />
         <View
           testID="home-sugeridas"
           style={styles.homeBlock}
