@@ -178,6 +178,12 @@ function exclusionClause(
   };
 }
 
+export const LIMPIAR_ETIQUETAS = `UPDATE words SET culturalContext = NULL
+  WHERE culturalContext IS NOT NULL AND (
+    TRIM(culturalContext) IN ('', 'Palabra de la lengua Nasa Yuwe, dialecto Wila')
+    OR (LENGTH(TRIM(culturalContext)) - LENGTH(REPLACE(TRIM(culturalContext), ' ', '')) <= 3
+        AND INSTR(culturalContext, '.') = 0 AND INSTR(culturalContext, '!') = 0 AND INSTR(culturalContext, '?') = 0))`;
+
 export class SQLiteWordStore implements WordStore {
   constructor(private db: SQLiteDatabase) {}
 
@@ -192,6 +198,10 @@ export class SQLiteWordStore implements WordStore {
     if (!names.has("status")) {
       await db.execAsync("ALTER TABLE words ADD COLUMN status TEXT");
     }
+    // Las fichas viejas traían una etiqueta («Anatomía», «Palabra de la lengua
+    // Nasa Yuwe, dialecto Wila») donde va el contexto cultural. Se quitan: un
+    // contexto de verdad es una oración (misma regla que la web).
+    await db.execAsync(LIMPIAR_ETIQUETAS);
     // Versionado del esquema en kv.
     await db.runAsync(
       "INSERT INTO kv (key, value) VALUES ('schemaVersion', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",

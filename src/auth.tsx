@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import { loginRequest, logoutRequest, REGISTRATION_DISABLED_MESSAGE, type SessionState, apiFetch } from "./api";
+import { loginRequest, logoutRequest, REGISTRATION_DISABLED_MESSAGE, type SessionState, apiFetch, cookieDeSesion } from "./api";
 
 const SESSION_KEY = "piiyaak:session";
 
@@ -39,9 +39,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const raw = await SecureStore.getItemAsync(SESSION_KEY);
         if (raw && alive) {
           const parsed = JSON.parse(raw) as SessionState;
-          // Sin conexión (o con el servidor caído) no se cierra la sesión: se usa la guardada.
+          // Sin conexión (o con el servidor ocupado o caído) no se cierra la sesión: se usa la guardada.
           const res = await apiFetch("/api/auth/session", {}, parsed).catch(() => null);
-          if (!res || res.status >= 500) {
+          if (!res || (!res.ok && res.status !== 401)) {
             if (alive && parsed?.user?.id) setSession(parsed);
             return;
           }
@@ -51,7 +51,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             };
             if (me.user?.id && me.user?.email) {
               const validated: SessionState = {
-                cookie: parsed.cookie,
+                // El servidor renueva la sesión en cada consulta: se guarda la nueva
+                // para que no se venza con la fecha en que la persona entró.
+                cookie: cookieDeSesion(res) || parsed.cookie,
                 user: {
                   id: me.user.id,
                   email: me.user.email,
@@ -60,6 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 },
               };
               if (alive) setSession(validated);
+              if (validated.cookie !== parsed.cookie) await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(validated)).catch(() => {});
             } else if (alive) {
               await SecureStore.deleteItemAsync(SESSION_KEY);
             }

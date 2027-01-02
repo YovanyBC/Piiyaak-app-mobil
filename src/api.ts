@@ -28,6 +28,11 @@ export interface SessionState {
   user: { id: string; email: string; name: string | null; role: string };
 }
 
+/** La cookie de sesión que trae una respuesta (vacía si no la trae). */
+export function cookieDeSesion(res: Response): string {
+  return (res.headers?.get("set-cookie") ?? "").match(/(?:__Secure-)?next-auth\.session-token=[^;,\s]+/)?.[0] ?? "";
+}
+
 export async function apiFetch(
   path: string,
   init: RequestInit = {},
@@ -69,7 +74,7 @@ export async function loginRequest(
   const { csrfToken } = (await csrfRes.json()) as { csrfToken?: string };
   if (!csrfToken) throw new Error("csrf sin token");
 
-  const body = new URLSearchParams({ csrfToken, email, password, json: "true" });
+  const body = new URLSearchParams({ csrfToken, email, password, json: "true", app: "1" }); // app: la sesión dura más que en la web
   const res = await fetch(`${base}/api/auth/callback/credentials`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -82,7 +87,7 @@ export async function loginRequest(
 
   // Android une varias cookies con comas. Si no la entrega, la guarda el
   // sistema y la manda solo: entonces se consulta la sesión sin cabecera.
-  const cookie = (res.headers.get("set-cookie") ?? "").match(/(?:__Secure-)?next-auth\.session-token=[^;,\s]+/)?.[0] ?? "";
+  const cookie = cookieDeSesion(res);
   const meRes = await fetch(`${base}/api/auth/session`, cookie ? { headers: { Cookie: cookie } } : undefined);
   if (!meRes.ok) return null;
   const me = (await meRes.json()) as {

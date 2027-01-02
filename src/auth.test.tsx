@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import * as SecureStore from "expo-secure-store";
 import {
   apiFetch,
+  cookieDeSesion,
   loginRequest,
   REGISTRATION_DISABLED_MESSAGE,
   type SessionState,
@@ -24,6 +25,7 @@ jest.mock("./api", () => {
   return {
     ...actual,
     apiFetch: jest.fn(),
+    cookieDeSesion: jest.fn(() => ""),
     loginRequest: jest.fn(),
     logoutRequest: jest.fn(async () => undefined),
   };
@@ -114,6 +116,22 @@ describe("AuthProvider / useAuth", () => {
     const { result } = await renderHook(() => useAuth(), { wrapper });
     await waitFor(() => expect(result.current.ready).toBe(true));
     expect(result.current.session).toEqual(STORED_SESSION);
+    expect(mockDeleteItem).not.toHaveBeenCalled();
+  });
+
+  it("guarda la sesión renovada por el servidor y no la cierra si está ocupado", async () => {
+    await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(STORED_SESSION));
+    mockDeleteItem.mockClear();
+    jest.mocked(cookieDeSesion).mockReturnValueOnce("next-auth.session-token=nueva");
+    mockApiFetch.mockResolvedValue(jsonResponse({ user: { id: "u1", email: "ana@example.com", name: "Ana", role: "user" } }));
+    const a = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(a.result.current.ready).toBe(true));
+    expect(JSON.parse((await SecureStore.getItemAsync(SESSION_KEY))!).cookie).toBe("next-auth.session-token=nueva");
+
+    mockApiFetch.mockResolvedValue(jsonResponse({}, false, 429));
+    const b = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(b.result.current.ready).toBe(true));
+    expect(b.result.current.session?.user.id).toBe("u1");
     expect(mockDeleteItem).not.toHaveBeenCalled();
   });
 
